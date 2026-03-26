@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G — Inloggen</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="login-page">
+  <div class="login-logo">
+    <h1>OvD<span>-G</span></h1>
+    <p>Officier van Dienst Geneeskundig</p>
+  </div>
+
+  <!-- Login card -->
+  <div class="login-card" id="loginCard">
+    <h2>Inloggen</h2>
+    <p>Voer uw wachtwoord in om door te gaan.</p>
+    <div class="login-err hidden" id="loginErr">Ongeldig wachtwoord. Probeer opnieuw.</div>
+    <div class="login-field">
+      <label for="pwd">Wachtwoord</label>
+      <input type="password" id="pwd" autocomplete="current-password" placeholder="••••••••">
+    </div>
+    <button class="btn btn-yellow btn-full" onclick="doLogin()">Inloggen</button>
+    <div style="text-align:center; margin-top:12px;">
+      <button onclick="showReset()" style="background:none; border:none; color:var(--teal); font-size:0.8rem; cursor:pointer; text-decoration:underline;">Wachtwoord vergeten?</button>
+    </div>
+  </div>
+
+  <!-- Setup card (first use) -->
+  <div class="login-card hidden" id="setupCard">
+    <h2>Welkom bij OvD-G</h2>
+    <p>Stel een wachtwoord in en configureer uw regio.</p>
+    <div class="login-err hidden" id="setupErr"></div>
+    <div class="login-field">
+      <label for="regio">Regio / organisatie</label>
+      <input type="text" id="regio" placeholder="bijv. Regio 25" value="Regio 25">
+    </div>
+    <div class="login-field">
+      <label for="newPwd">Wachtwoord (minimaal 4 tekens)</label>
+      <input type="password" id="newPwd" placeholder="Kies een wachtwoord">
+    </div>
+    <div class="login-field">
+      <label for="newPwd2">Wachtwoord herhalen</label>
+      <input type="password" id="newPwd2" placeholder="Herhaal wachtwoord">
+    </div>
+    <button class="btn btn-yellow btn-full" onclick="doSetup()">Instellen en inloggen</button>
+  </div>
+
+  <!-- Reset card -->
+  <div class="login-card hidden" id="resetCard">
+    <h2>Wachtwoord opnieuw instellen</h2>
+    <p>Alle lokale data blijft bewaard. Stel een nieuw wachtwoord in.</p>
+    <div class="login-err hidden" id="resetErr"></div>
+    <div class="login-field">
+      <label for="resetPwd">Nieuw wachtwoord</label>
+      <input type="password" id="resetPwd" placeholder="Minimaal 4 tekens">
+    </div>
+    <div class="login-field">
+      <label for="resetPwd2">Herhaal nieuw wachtwoord</label>
+      <input type="password" id="resetPwd2" placeholder="Herhaal wachtwoord">
+    </div>
+    <button class="btn btn-yellow btn-full" onclick="doReset()">Wachtwoord instellen</button>
+    <button class="btn btn-gray btn-full mb-0" onclick="showLogin()">Annuleren</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  // Show correct card on load
+  if (!localStorage.getItem(SK.PWD)) {
+    showSetup();
+  }
+
+  // Enter key handlers
+  document.getElementById('pwd').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('newPwd2').addEventListener('keydown', e => { if (e.key === 'Enter') doSetup(); });
+
+  function showLogin()  { show('loginCard');  hide('setupCard'); hide('resetCard'); }
+  function showSetup()  { show('setupCard');  hide('loginCard'); hide('resetCard'); }
+  function showReset()  { show('resetCard');  hide('loginCard'); hide('setupCard'); }
+  function show(id)     { document.getElementById(id).classList.remove('hidden'); }
+  function hide(id)     { document.getElementById(id).classList.add('hidden'); }
+
+  async function doLogin() {
+    const pwd = document.getElementById('pwd').value;
+    if (!pwd) return;
+    const hash = await hashPwd(pwd);
+    if (hash === localStorage.getItem(SK.PWD)) {
+      sessionStorage.setItem('ovdg_session', '1');
+      window.location.href = 'dashboard.html';
+    } else {
+      document.getElementById('loginErr').classList.remove('hidden');
+      document.getElementById('pwd').value = '';
+      document.getElementById('pwd').focus();
+    }
+  }
+
+  async function doSetup() {
+    const regio  = document.getElementById('regio').value.trim() || 'Regio 25';
+    const pwd    = document.getElementById('newPwd').value;
+    const pwd2   = document.getElementById('newPwd2').value;
+    const err    = document.getElementById('setupErr');
+    err.classList.add('hidden');
+    if (pwd.length < 4) { err.textContent = 'Wachtwoord moet minimaal 4 tekens zijn.'; err.classList.remove('hidden'); return; }
+    if (pwd !== pwd2)   { err.textContent = 'Wachtwoorden komen niet overeen.';        err.classList.remove('hidden'); return; }
+    localStorage.setItem(SK.PWD, await hashPwd(pwd));
+    saveSettings({ regio });
+    sessionStorage.setItem('ovdg_session', '1');
+    window.location.href = 'dashboard.html';
+  }
+
+  async function doReset() {
+    const pwd  = document.getElementById('resetPwd').value;
+    const pwd2 = document.getElementById('resetPwd2').value;
+    const err  = document.getElementById('resetErr');
+    err.classList.add('hidden');
+    if (pwd.length < 4) { err.textContent = 'Wachtwoord moet minimaal 4 tekens zijn.'; err.classList.remove('hidden'); return; }
+    if (pwd !== pwd2)   { err.textContent = 'Wachtwoorden komen niet overeen.';        err.classList.remove('hidden'); return; }
+    localStorage.setItem(SK.PWD, await hashPwd(pwd));
+    sessionStorage.setItem('ovdg_session', '1');
+    window.location.href = 'dashboard.html';
+  }
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

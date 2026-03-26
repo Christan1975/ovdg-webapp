@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G — Telefoonboek</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <button class="header-back" onclick="history.back()">&#8592;</button>
+  <div class="header-title">ACGZ / MKA
+    <span class="header-sub">Telefoonboek</span>
+  </div>
+  <button class="header-btn" onclick="addContact()">+ Nieuw</button>
+</header>
+
+<main>
+  <p style="font-size:0.8rem; color:rgba(0,0,0,0.6); margin-bottom:14px;">
+    Tik op een contactnummer om direct te bellen. Tik op de naam om te bewerken.
+  </p>
+
+  <div id="contactList"></div>
+
+  <div style="height:20px;"></div>
+  <button class="btn btn-gray btn-full" onclick="resetToDefault()">Contacten herstellen naar standaard</button>
+  <div style="height:24px;"></div>
+</main>
+
+<!-- Edit modal -->
+<div class="modal-overlay hidden" id="editModal">
+  <div class="modal" style="text-align:left;">
+    <h2 id="editTitle">Contact bewerken</h2>
+    <div class="login-field" style="margin-bottom:12px;">
+      <label style="display:block; font-weight:700; font-size:0.82rem; margin-bottom:4px; color:var(--header);">Naam</label>
+      <input type="text" id="editNaam" style="width:100%; padding:10px; border-radius:6px; border:1.5px solid rgba(0,0,0,0.2); font-size:0.95rem; font-family:inherit; outline:none;">
+    </div>
+    <div class="login-field" style="margin-bottom:12px;">
+      <label style="display:block; font-weight:700; font-size:0.82rem; margin-bottom:4px; color:var(--header);">Rol / omschrijving</label>
+      <input type="text" id="editRol" style="width:100%; padding:10px; border-radius:6px; border:1.5px solid rgba(0,0,0,0.2); font-size:0.95rem; font-family:inherit; outline:none;">
+    </div>
+    <div class="login-field" style="margin-bottom:12px;">
+      <label style="display:block; font-weight:700; font-size:0.82rem; margin-bottom:4px; color:var(--header);">Telefoonnummer</label>
+      <input type="tel" id="editNummer" style="width:100%; padding:10px; border-radius:6px; border:1.5px solid rgba(0,0,0,0.2); font-size:0.95rem; font-family:inherit; outline:none;" placeholder="bijv. 088-1234567">
+    </div>
+    <div class="login-field" style="margin-bottom:16px;">
+      <label style="display:block; font-weight:700; font-size:0.82rem; margin-bottom:4px; color:var(--header);">Notities</label>
+      <input type="text" id="editNotes" style="width:100%; padding:10px; border-radius:6px; border:1.5px solid rgba(0,0,0,0.2); font-size:0.95rem; font-family:inherit; outline:none;" placeholder="Bijzonderheden, openingstijden...">
+    </div>
+    <button class="btn btn-green btn-full" onclick="saveContact()">Opslaan</button>
+    <button class="btn btn-gray btn-full mb-0" onclick="closeEdit()">Annuleren</button>
+    <button class="btn btn-red btn-full mb-0" style="margin-top:8px;" onclick="deleteContact()">Verwijderen</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  checkAuth();
+
+  let contacts = getTelefoonboek();
+  let editIdx  = -1;
+
+  function render() {
+    const list = document.getElementById('contactList');
+    list.innerHTML = '';
+    if (contacts.length === 0) {
+      list.innerHTML = '<p style="color:rgba(0,0,0,0.5); font-style:italic; font-size:0.85rem;">Geen contacten.</p>';
+      return;
+    }
+    contacts.forEach((c, i) => {
+      const card = document.createElement('div');
+      card.className = 'contact-card';
+      const hasNum = !!c.nummer;
+      card.innerHTML =
+        '<div class="contact-info" onclick="editContact(' + i + ')" style="cursor:pointer;">' +
+          '<div class="contact-name">' + escHtml(c.naam) + '</div>' +
+          (c.rol ? '<div class="contact-rol">' + escHtml(c.rol) + '</div>' : '') +
+          (hasNum ? '<div class="contact-num">&#128222; ' + escHtml(c.nummer) + '</div>' : '<div class="contact-num" style="color:rgba(0,0,0,0.35);">Geen nummer</div>') +
+          (c.notes ? '<div class="contact-notes">' + escHtml(c.notes) + '</div>' : '') +
+        '</div>' +
+        '<div class="contact-btns">' +
+          (hasNum ? '<a href="tel:' + encodeURIComponent(c.nummer) + '" class="btn btn-yellow btn-sm" onclick="logCall(\'' + escHtml(c.naam) + '\',\'' + escHtml(c.nummer) + '\')" style="text-decoration:none;">&#128222; Bel</a>' : '') +
+          '<button class="btn btn-teal btn-sm" onclick="editContact(' + i + ')">&#9998;</button>' +
+        '</div>';
+      list.appendChild(card);
+    });
+  }
+
+  function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function logCall(naam, nummer) {
+    addLog('Gebeld: ' + naam + ' (' + nummer + ')', 'user');
+  }
+
+  function addContact() {
+    editIdx = -1;
+    document.getElementById('editTitle').textContent = 'Nieuw contact';
+    document.getElementById('editNaam').value   = '';
+    document.getElementById('editRol').value    = '';
+    document.getElementById('editNummer').value = '';
+    document.getElementById('editNotes').value  = '';
+    document.getElementById('editModal').classList.remove('hidden');
+    document.getElementById('editNaam').focus();
+  }
+
+  function editContact(i) {
+    editIdx = i;
+    const c = contacts[i];
+    document.getElementById('editTitle').textContent = 'Contact bewerken';
+    document.getElementById('editNaam').value   = c.naam   || '';
+    document.getElementById('editRol').value    = c.rol    || '';
+    document.getElementById('editNummer').value = c.nummer || '';
+    document.getElementById('editNotes').value  = c.notes  || '';
+    document.getElementById('editModal').classList.remove('hidden');
+  }
+
+  function saveContact() {
+    const naam   = document.getElementById('editNaam').value.trim();
+    if (!naam) { alert('Naam is verplicht.'); return; }
+    const contact = {
+      id:     editIdx >= 0 ? contacts[editIdx].id : Date.now(),
+      naam:   naam,
+      rol:    document.getElementById('editRol').value.trim(),
+      nummer: document.getElementById('editNummer').value.trim(),
+      notes:  document.getElementById('editNotes').value.trim()
+    };
+    if (editIdx >= 0) {
+      contacts[editIdx] = contact;
+    } else {
+      contacts.push(contact);
+    }
+    saveTelefoonboek(contacts);
+    closeEdit();
+    render();
+  }
+
+  function deleteContact() {
+    if (editIdx < 0) return;
+    if (confirm('Contact verwijderen?')) {
+      contacts.splice(editIdx, 1);
+      saveTelefoonboek(contacts);
+      closeEdit();
+      render();
+    }
+  }
+
+  function closeEdit() {
+    document.getElementById('editModal').classList.add('hidden');
+  }
+
+  function resetToDefault() {
+    if (confirm('Telefoonboek terugzetten naar standaard? Eigen wijzigingen gaan verloren.')) {
+      contacts = JSON.parse(JSON.stringify(DEFAULT_TELEFOONBOEK));
+      saveTelefoonboek(contacts);
+      render();
+    }
+  }
+
+  render();
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

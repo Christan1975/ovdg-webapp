@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G — CSCATTT</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <button class="header-back" onclick="history.back()">&#8592;</button>
+  <div class="header-title">CSCATTT
+    <span class="header-sub">Command &middot; Safety &middot; Communication &middot; Assessment &middot; Triage &middot; Treatment &middot; Transport</span>
+  </div>
+</header>
+
+<!-- Tab bar -->
+<div class="tab-bar" id="tabBar">
+  <button class="tab-btn active" onclick="showTab('c1')">C &mdash; Command</button>
+  <button class="tab-btn" onclick="showTab('s')">S &mdash; Safety</button>
+  <button class="tab-btn" onclick="showTab('c2')">C &mdash; Comm.</button>
+  <button class="tab-btn" onclick="showTab('a')">A &mdash; Assessment</button>
+  <button class="tab-btn" onclick="showTab('t1')">T &mdash; Triage</button>
+  <button class="tab-btn" onclick="showTab('t2')">T &mdash; Treatment</button>
+  <button class="tab-btn" onclick="showTab('t3')">T &mdash; Transport</button>
+</div>
+
+<main>
+
+  <!-- C — Command & Control -->
+  <div class="tab-section active" id="tab-c1">
+    <div class="section-hdr">C &mdash; Command &amp; Control</div>
+    <div class="field">
+      <label class="field-label">Command &amp; Control &mdash; eenheidsnummer</label>
+      <input class="field-input" id="commandCallsign" type="text" placeholder="Eenheidsnummer ambu / callsign">
+    </div>
+    <div class="mt-16">
+      <button class="btn btn-teal btn-full" onclick="showTab('s')">Volgende: Safety &rarr;</button>
+    </div>
+  </div>
+
+  <!-- S — Safety -->
+  <div class="tab-section" id="tab-s">
+    <div class="section-hdr">S &mdash; Safety (SSS)</div>
+
+    <label class="check-item">
+      <input type="checkbox" id="safetySelf">
+      <span><strong>Self</strong>: eigen veiligheid gewaarborgd</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" id="safetyScene">
+      <span><strong>Scene</strong>: veiligheidsverklaring ontvangen (brandweer/politie)</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" id="safetySurvivors">
+      <span><strong>Survivors</strong>: veiligheid overlevenden bepaald</span>
+    </label>
+
+    <div class="section-hdr section-hdr-dark" style="margin-top:20px;">ZONERING BIJ EXTREEM GEWELD</div>
+    <div class="zone-box zone-hot">
+      <strong>HOT-ZONE &mdash; Onveilig</strong>
+      Uitsluitend politie/brandweer. Ambu NIET in hot zone.
+    </div>
+    <div class="zone-box zone-warm">
+      <strong>WARM-ZONE &mdash; Beperkt veilig</strong>
+      Snelle LSH (tourniquet). Volg politie looproutes/bescherming. Zo snel mogelijk naar cold zone.
+    </div>
+    <div class="zone-box zone-cold">
+      <strong>COLD-ZONE &mdash; Veilig</strong>
+      Standaard GGB-werkwijze. MKO-locatie op grens warm/cold.
+    </div>
+
+    <div class="field" style="margin-top:16px;">
+      <label class="field-label">Veiligheidsnoties</label>
+      <textarea class="field-textarea" id="safetyNotes" rows="3" placeholder="Bijzonderheden veiligheid"></textarea>
+    </div>
+
+    <button class="btn btn-teal btn-full" onclick="showTab('c2')">Volgende: Communication &rarr;</button>
+  </div>
+
+  <!-- C — Communication -->
+  <div class="tab-section" id="tab-c2">
+    <div class="section-hdr">C &mdash; Communication (METHANE-bericht MKA)</div>
+    <p style="font-size:0.82rem; color:rgba(0,0,0,0.6); margin-bottom:12px;">Overzicht vanuit METHANE &mdash; bewerk via Melding MKA</p>
+    <div class="methane-summary" id="methaneSummary">
+      <em>Geen METHANE-data. Ga eerst naar Melding MKA.</em>
+    </div>
+
+    <div class="field" style="margin-top:16px;">
+      <label class="field-label">Aanvullende communicatienotities</label>
+      <textarea class="field-textarea" id="communicationNotes" rows="3" placeholder="Bijzonderheden communicatie, C2000 gespreksgroepen..."></textarea>
+    </div>
+
+    <button class="btn btn-teal btn-full" onclick="showTab('a')">Volgende: Assessment &rarr;</button>
+  </div>
+
+  <!-- A — Assessment -->
+  <div class="tab-section" id="tab-a">
+    <div class="section-hdr">A &mdash; Assessment</div>
+    <div class="field">
+      <label class="field-label">Windrichting</label>
+      <select class="field-select" id="assessWindrichting">
+        <option value="">— kies richting —</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Windkracht (Bft)</label>
+        <input class="field-input" id="assessWindkracht" type="number" min="0" max="12" placeholder="0&ndash;12">
+      </div>
+      <div class="field">
+        <label class="field-label">Temperatuur (&deg;C)</label>
+        <input class="field-input" id="assessTemperatuur" type="number" placeholder="Graden">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Bijzonderheden / inzetplan</label>
+      <textarea class="field-textarea" id="assessmentNotes" rows="3" placeholder="Risico's omgeving, bijzonderheden inzetplan"></textarea>
+    </div>
+
+    <button class="btn btn-teal btn-full" onclick="showTab('t1')">Volgende: Triage &rarr;</button>
+  </div>
+
+  <!-- T — Triage -->
+  <div class="tab-section" id="tab-t1">
+    <div class="section-hdr">T &mdash; Triage</div>
+
+    <button class="btn btn-yellow btn-sm" onclick="importFromMethane()" style="margin-bottom:14px;">
+      &#8595; Overnemen uit melding
+    </button>
+
+    <div class="triage-grid">
+      <div class="triage-cell">
+        <label class="t-rood">T1 &mdash; Rood</label>
+        <input type="number" id="triageT1" min="0" value="0">
+      </div>
+      <div class="triage-cell">
+        <label class="t-geel">T2 &mdash; Geel</label>
+        <input type="number" id="triageT2" min="0" value="0">
+      </div>
+      <div class="triage-cell">
+        <label class="t-groen">T3 &mdash; Groen</label>
+        <input type="number" id="triageT3" min="0" value="0">
+      </div>
+      <div class="triage-cell">
+        <label class="t-zwart">T0 &mdash; Zwart</label>
+        <input type="number" id="triageT0" min="0" value="0">
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:4px;">
+      <label class="field-label">TV Triage &mdash; eenheidsnummer ambu</label>
+      <input class="field-input" id="tvTriage" type="text" placeholder="Eenheidsnummer ambu TV Triage">
+    </div>
+
+    <button class="btn btn-teal btn-full" onclick="showTab('t2')">Volgende: Treatment &rarr;</button>
+  </div>
+
+  <!-- T — Treatment -->
+  <div class="tab-section" id="tab-t2">
+    <div class="section-hdr">T &mdash; Treatment</div>
+    <div class="field">
+      <label class="field-label">Gewondenverzamelplaats (GVP)</label>
+      <input class="field-input" id="gvp" type="text" placeholder="Locatie GVP">
+    </div>
+    <div class="field">
+      <label class="field-label">T3 verzorglocatie</label>
+      <input class="field-input" id="t3loc" type="text" placeholder="Locatie T3 opvang">
+    </div>
+    <div class="field">
+      <label class="field-label">TV Treatment &mdash; eenheidsnummer ambu</label>
+      <input class="field-input" id="tvTreatment" type="text" placeholder="Eenheidsnummer ambu TV Treatment">
+    </div>
+
+    <button class="btn btn-teal btn-full" onclick="showTab('t3')">Volgende: Transport &rarr;</button>
+  </div>
+
+  <!-- T — Transport -->
+  <div class="tab-section" id="tab-t3">
+    <div class="section-hdr">T &mdash; Transport</div>
+    <div class="field">
+      <label class="field-label">Aanvoerroute</label>
+      <input class="field-input" id="aanvoerroute" type="text" placeholder="Route naar incident">
+    </div>
+    <div class="field">
+      <label class="field-label">Afvoerroute</label>
+      <input class="field-input" id="afvoerroute" type="text" placeholder="Route van incident weg">
+    </div>
+    <div class="field">
+      <label class="field-label">Bestemmingen ziekenhuizen</label>
+      <input class="field-input" id="ziekenhuizen" type="text" placeholder="Ziekenhuis / trauma / aantallen">
+    </div>
+    <div class="field">
+      <label class="field-label">TV Transport (MKA)</label>
+      <input class="field-input" id="tvTransport" type="text" placeholder="MKA-contactpersoon / callsign">
+    </div>
+    <div class="field">
+      <label class="field-label">Calamiteitenhospitaal</label>
+      <input class="field-input" id="calamiteitenhospitaal" type="text" placeholder="Naam / locatie calamiteitenhospitaal">
+    </div>
+
+    <div style="margin-top:16px;">
+      <button class="btn btn-green btn-full" onclick="goToActies()">&#10003; CSCATTT volledig &mdash; naar Acties</button>
+    </div>
+    <div style="height:24px;"></div>
+  </div>
+
+</main>
+
+<script src="js/app.js"></script>
+<script>
+  checkAuth();
+  let incident = getIncident();
+  if (!incident) { incident = startNewIncident(); }
+
+  function showTab(id) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    const tabs = ['c1','s','c2','a','t1','t2','t3'];
+    const idx  = tabs.indexOf(id);
+    document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function init() {
+    const c = incident.cscattt;
+    const m = incident.methane;
+
+    // Wind in assessment (sync from methane if empty)
+    WINDRICHTINGEN.forEach(w => {
+      ['assessWindrichting'].forEach(selId => {
+        const sel = document.getElementById(selId);
+        if (!sel.querySelector('option[value="' + w + '"]')) {
+          const opt = document.createElement('option'); opt.value = w; opt.textContent = w;
+          sel.appendChild(opt);
+        }
+      });
+    });
+
+    document.getElementById('commandCallsign').value    = c.commandCallsign || '';
+    document.getElementById('safetySelf').checked       = !!c.safetySelf;
+    document.getElementById('safetyScene').checked      = !!c.safetyScene;
+    document.getElementById('safetySurvivors').checked  = !!c.safetySurvivors;
+    document.getElementById('safetyNotes').value        = c.safetyNotes || '';
+    document.getElementById('communicationNotes').value = c.communicationNotes || '';
+    document.getElementById('assessWindrichting').value = c.assessWindrichting || m.windrichting || '';
+    document.getElementById('assessWindkracht').value   = c.assessWindkracht   !== undefined ? c.assessWindkracht   : (m.windkracht || '');
+    document.getElementById('assessTemperatuur').value  = c.assessTemperatuur  !== undefined ? c.assessTemperatuur  : (m.temperatuur || '');
+    document.getElementById('assessmentNotes').value    = c.assessmentNotes || m.bijzonderheden || '';
+    document.getElementById('triageT1').value           = c.triageT1 || 0;
+    document.getElementById('triageT2').value           = c.triageT2 || 0;
+    document.getElementById('triageT3').value           = c.triageT3 || 0;
+    document.getElementById('triageT0').value           = c.triageT0 || 0;
+    document.getElementById('tvTriage').value           = c.tvTriage || '';
+    document.getElementById('gvp').value                = c.gvp || '';
+    document.getElementById('t3loc').value              = c.t3loc || '';
+    document.getElementById('tvTreatment').value        = c.tvTreatment || '';
+    document.getElementById('aanvoerroute').value       = c.aanvoerroute || '';
+    document.getElementById('afvoerroute').value        = c.afvoerroute || '';
+    document.getElementById('ziekenhuizen').value       = c.ziekenhuizen || '';
+    document.getElementById('tvTransport').value        = c.tvTransport || '';
+    document.getElementById('calamiteitenhospitaal').value = c.calamiteitenhospitaal || '';
+
+    renderMethaneSummary();
+
+    document.querySelectorAll('input, textarea, select').forEach(el => {
+      el.addEventListener('input',  saveForm);
+      el.addEventListener('change', saveForm);
+    });
+  }
+
+  function renderMethaneSummary() {
+    const lines = getMethaneLines(incident.methane);
+    const el = document.getElementById('methaneSummary');
+    el.innerHTML = Object.entries({ M: 'Major incident', E: 'Exact location', T: 'Type', H: 'Hazards', A: 'Access', N: 'Number', 'E2': 'Emergency svc' })
+      .map(([k, label]) => '<strong>' + k.replace('2','') + ' \u2014 ' + label + '</strong><br>' + (lines[k] || '\u2014') + '<br><br>')
+      .join('');
+  }
+
+  function importFromMethane() {
+    const m = incident.methane;
+    document.getElementById('triageT1').value = m.t1 || 0;
+    document.getElementById('triageT2').value = m.t2 || 0;
+    document.getElementById('triageT3').value = m.t3 || 0;
+    document.getElementById('triageT0').value = m.t0 || 0;
+    saveForm();
+  }
+
+  function saveForm() {
+    const c = incident.cscattt;
+    c.commandCallsign    = document.getElementById('commandCallsign').value;
+    c.safetySelf         = document.getElementById('safetySelf').checked;
+    c.safetyScene        = document.getElementById('safetyScene').checked;
+    c.safetySurvivors    = document.getElementById('safetySurvivors').checked;
+    c.safetyNotes        = document.getElementById('safetyNotes').value;
+    c.communicationNotes = document.getElementById('communicationNotes').value;
+    c.assessWindrichting = document.getElementById('assessWindrichting').value;
+    c.assessWindkracht   = document.getElementById('assessWindkracht').value;
+    c.assessTemperatuur  = document.getElementById('assessTemperatuur').value;
+    c.assessmentNotes    = document.getElementById('assessmentNotes').value;
+    c.triageT1           = parseInt(document.getElementById('triageT1').value) || 0;
+    c.triageT2           = parseInt(document.getElementById('triageT2').value) || 0;
+    c.triageT3           = parseInt(document.getElementById('triageT3').value) || 0;
+    c.triageT0           = parseInt(document.getElementById('triageT0').value) || 0;
+    c.tvTriage           = document.getElementById('tvTriage').value;
+    c.gvp                = document.getElementById('gvp').value;
+    c.t3loc              = document.getElementById('t3loc').value;
+    c.tvTreatment        = document.getElementById('tvTreatment').value;
+    c.aanvoerroute       = document.getElementById('aanvoerroute').value;
+    c.afvoerroute        = document.getElementById('afvoerroute').value;
+    c.ziekenhuizen       = document.getElementById('ziekenhuizen').value;
+    c.tvTransport        = document.getElementById('tvTransport').value;
+    c.calamiteitenhospitaal = document.getElementById('calamiteitenhospitaal').value;
+    saveIncident(incident);
+  }
+
+  function goToActies() {
+    saveForm();
+    window.location.href = 'acties.html';
+  }
+
+  init();
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G — Overig</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <button class="header-back" onclick="history.back()">&#8592;</button>
+  <div class="header-title">Overig
+    <span class="header-sub">Vrije notities &amp; nafase</span>
+  </div>
+  <button class="header-btn" onclick="saveForm()">Opslaan</button>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('notities')">Notities</button>
+  <button class="tab-btn" onclick="showTab('nafase')">Nafase</button>
+  <button class="tab-btn" onclick="showTab('ref')">Referentie</button>
+</div>
+
+<main>
+
+  <!-- NOTITIES -->
+  <div class="tab-section active" id="tab-notities">
+    <div class="section-hdr">Vrije notities</div>
+    <p style="font-size:0.8rem; color:rgba(0,0,0,0.6); margin-bottom:12px;">Gebruik dit veld voor aanvullende informatie die niet past bij de andere modules.</p>
+
+    <div class="field">
+      <label class="field-label">Notities</label>
+      <textarea class="field-textarea" id="notities" rows="10" placeholder="Vrije notities, aanvullende informatie, bijzonderheden..."></textarea>
+    </div>
+
+    <div class="section-hdr" style="margin-top:24px;">Weersinvloeden &amp; omgevingsfactoren</div>
+
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Windrichting</label>
+        <select class="field-select" id="windrichting">
+          <option value="">— kies —</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label">Windkracht (Bft)</label>
+        <input class="field-input" id="windkracht" type="number" min="0" max="12" placeholder="0 – 12">
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Temperatuur (&deg;C)</label>
+        <input class="field-input" id="temperatuur" type="number" placeholder="bijv. 12">
+      </div>
+      <div class="field">
+        <label class="field-label">Bijzonderheden omgeving</label>
+        <input class="field-input" id="bijzonderheden" type="text" placeholder="bijv. mist, gladheid">
+      </div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <button class="btn btn-teal btn-full" onclick="saveForm()">Opslaan</button>
+    </div>
+
+    <div style="height:24px;"></div>
+  </div>
+
+  <!-- NAFASE -->
+  <div class="tab-section" id="tab-nafase">
+    <div class="section-hdr">Nafase checklist</div>
+    <p style="font-size:0.8rem; color:rgba(0,0,0,0.6); margin-bottom:16px;">Stappen na afloop van het incident.</p>
+
+    <div class="nafase-step">
+      <h3>1. Debrief ter plaatse</h3>
+      <label class="check-item"><input type="checkbox" id="nf1"><span>Mondelinge debriefing hulpverleners uitgevoerd</span></label>
+      <label class="check-item"><input type="checkbox" id="nf2"><span>OvD-G aanwezig bij debriefing</span></label>
+      <label class="check-item"><input type="checkbox" id="nf3"><span>Opvang &amp; nazorg hulpverleners geregeld indien nodig</span></label>
+    </div>
+
+    <div class="nafase-step">
+      <h3>2. Registratie &amp; rapportage</h3>
+      <label class="check-item"><input type="checkbox" id="nf4"><span>METHANE-rapport vastgesteld / aangevuld</span></label>
+      <label class="check-item"><input type="checkbox" id="nf5"><span>Slachtofferregistratie compleet</span></label>
+      <label class="check-item"><input type="checkbox" id="nf6"><span>ACGZ / RGF ge&iuml;nformeerd over afloop</span></label>
+      <label class="check-item"><input type="checkbox" id="nf7"><span>MKA afgemeld / definitief eindrapport doorgegeven</span></label>
+    </div>
+
+    <div class="nafase-step">
+      <h3>3. Materiaal &amp; voertuig</h3>
+      <label class="check-item"><input type="checkbox" id="nf8"><span>Voertuig gecontroleerd &amp; aangevuld</span></label>
+      <label class="check-item"><input type="checkbox" id="nf9"><span>Materialen gereinigd / gedesinfecteerd</span></label>
+      <label class="check-item"><input type="checkbox" id="nf10"><span>Bijzondere materialen / CBRN-bescherming gereinigd</span></label>
+    </div>
+
+    <div class="nafase-step">
+      <h3>4. Evaluatie</h3>
+      <label class="check-item"><input type="checkbox" id="nf11"><span>Evaluatiepunten genoteerd</span></label>
+      <label class="check-item"><input type="checkbox" id="nf12"><span>Aandachtspunten doorgegeven aan leidinggevende</span></label>
+    </div>
+
+    <div class="field" style="margin-top:16px;">
+      <label class="field-label">Nafase notities</label>
+      <textarea class="field-textarea" id="nafaseNotities" rows="4" placeholder="Evaluatiepunten, verbeterpunten, aandachtspunten..."></textarea>
+    </div>
+
+    <div style="margin-top:16px;">
+      <button class="btn btn-teal btn-full" onclick="saveForm()">Opslaan</button>
+    </div>
+
+    <div style="height:24px;"></div>
+  </div>
+
+  <!-- REFERENTIE -->
+  <div class="tab-section" id="tab-ref">
+    <div class="section-hdr">Richtlijnen &amp; referenties</div>
+
+    <div class="ref-card">
+      <h3>GHOR-documenten</h3>
+      <ul>
+        <li>Leidraad Primaire Opvang (LPO)</li>
+        <li>Regionaal Crisisplan</li>
+        <li>Handboek OvD-G</li>
+        <li>Opschalingsprotocol RAV / GHOR</li>
+      </ul>
+    </div>
+
+    <div class="ref-card">
+      <h3>Landelijke nummers</h3>
+      <table class="data-table">
+        <tbody>
+          <tr><td style="font-weight:700;">Calamiteitenhospitaal</td><td><a href="tel:0887558888" style="color:var(--header); font-weight:700;">088-755 8888</a></td></tr>
+          <tr><td style="font-weight:700;">DCMR Chemisch advies</td><td><a href="tel:0102468642" style="color:var(--header); font-weight:700;">010-246 86 42</a></td></tr>
+          <tr><td style="font-weight:700;">LIOGS NCV</td><td><a href="tel:18160" style="color:var(--header); font-weight:700;">18160</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ref-card">
+      <h3>Triagecodering</h3>
+      <table class="data-table">
+        <thead><tr><th>Code</th><th>Kleur</th><th>Prioriteit</th></tr></thead>
+        <tbody>
+          <tr><td class="t-rood" style="font-weight:700;">T1</td><td>Rood</td><td>Onmiddellijk — levensbedreiging</td></tr>
+          <tr><td class="t-geel" style="font-weight:700;">T2</td><td>Geel</td><td>Urgent — kan enige tijd wachten</td></tr>
+          <tr><td class="t-groen" style="font-weight:700;">T3</td><td>Groen</td><td>Niet urgent — licht gewond</td></tr>
+          <tr><td class="t-zwart" style="font-weight:700;">T0</td><td>Zwart</td><td>Verwacht overlijden / DOA</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="height:24px;"></div>
+  </div>
+
+</main>
+
+<script src="js/app.js"></script>
+<script>
+  checkAuth();
+  let incident = getIncident();
+  if (!incident) { incident = startNewIncident(); }
+
+  const NAFASE_KEYS = ['nf1','nf2','nf3','nf4','nf5','nf6','nf7','nf8','nf9','nf10','nf11','nf12'];
+
+  function showTab(id) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    const tabs = ['notities','nafase','ref'];
+    const idx = tabs.indexOf(id);
+    if (idx >= 0) document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  }
+
+  function init() {
+    // Notities
+    const notitiesEl = document.getElementById('notities');
+    notitiesEl.value = incident.notities || '';
+    notitiesEl.addEventListener('input', saveForm);
+
+    // Weersinvloeden (stored in methane)
+    const m = incident.methane;
+    const wds = WINDRICHTINGEN;
+    const wdSel = document.getElementById('windrichting');
+    wds.forEach(w => {
+      const opt = document.createElement('option');
+      opt.value = w; opt.textContent = w;
+      if (w === m.windrichting) opt.selected = true;
+      wdSel.appendChild(opt);
+    });
+    document.getElementById('windkracht').value   = m.windkracht   || '';
+    document.getElementById('temperatuur').value  = m.temperatuur  || '';
+    document.getElementById('bijzonderheden').value = m.bijzonderheden || '';
+
+    ['windrichting','windkracht','temperatuur','bijzonderheden'].forEach(id => {
+      document.getElementById(id).addEventListener('change', saveForm);
+      document.getElementById(id).addEventListener('input', saveForm);
+    });
+
+    // Nafase
+    if (!incident.nafase) incident.nafase = {};
+    NAFASE_KEYS.forEach(k => {
+      const el = document.getElementById(k);
+      if (el) {
+        el.checked = !!incident.nafase[k];
+        el.addEventListener('change', saveForm);
+      }
+    });
+    const nafaseNotitiesEl = document.getElementById('nafaseNotities');
+    nafaseNotitiesEl.value = incident.nafase.notities || '';
+    nafaseNotitiesEl.addEventListener('input', saveForm);
+  }
+
+  function saveForm() {
+    incident.notities = document.getElementById('notities').value;
+
+    const m = incident.methane;
+    m.windrichting    = document.getElementById('windrichting').value;
+    m.windkracht      = document.getElementById('windkracht').value;
+    m.temperatuur     = document.getElementById('temperatuur').value;
+    m.bijzonderheden  = document.getElementById('bijzonderheden').value;
+
+    if (!incident.nafase) incident.nafase = {};
+    NAFASE_KEYS.forEach(k => {
+      const el = document.getElementById(k);
+      if (el) incident.nafase[k] = el.checked;
+    });
+    incident.nafase.notities = document.getElementById('nafaseNotities').value;
+
+    saveIncident(incident);
+  }
+
+  init();
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

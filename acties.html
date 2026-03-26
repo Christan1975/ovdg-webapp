@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G — Acties &amp; Taakverantwoordelijken</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <button class="header-back" onclick="history.back()">&#8592;</button>
+  <div class="header-title">Acties &amp; TV</div>
+</header>
+
+<main>
+  <div class="section-hdr">Eerste acties</div>
+  <p style="font-size:0.8rem; color:rgba(0,0,0,0.6); margin-bottom:12px;">Afvinklijst — elke actie wordt automatisch gelogd.</p>
+
+  <div id="actiesLijst">
+    <!-- Dynamically rendered -->
+  </div>
+
+  <div class="section-hdr" style="margin-top:24px;">Taakverantwoordelijken (TV)</div>
+
+  <div class="field">
+    <label class="field-label">TV Command &amp; Control &mdash; eenheidsnummer / callsign</label>
+    <input class="field-input" id="tvCC" type="text" placeholder="Callsign TV Command &amp; Control">
+  </div>
+  <div class="field">
+    <label class="field-label">TV Triage &mdash; eenheidsnummer ambu</label>
+    <input class="field-input" id="tvTriageField" type="text" placeholder="Eenheidsnummer ambu TV Triage">
+  </div>
+  <div class="field">
+    <label class="field-label">TV Treatment &mdash; eenheidsnummer ambu</label>
+    <input class="field-input" id="tvTreatmentField" type="text" placeholder="Eenheidsnummer ambu TV Treatment">
+  </div>
+  <div class="field">
+    <label class="field-label">TV Secundaire Triage &mdash; eenheidsnummer ambu</label>
+    <input class="field-input" id="tvSecTriageField" type="text" placeholder="Eenheidsnummer ambu TV Secundaire Triage">
+  </div>
+  <div class="field">
+    <label class="field-label">TV Transport (MKA) &mdash; contactpersoon / callsign</label>
+    <input class="field-input" id="tvTransportField" type="text" placeholder="MKA-contactpersoon / callsign TV Transport">
+  </div>
+
+  <div style="height:24px;"></div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+  checkAuth();
+  let incident = getIncident();
+  if (!incident) { incident = startNewIncident(); }
+
+  const ACTIES_DEF = [
+    { key: 'instrueren',        label: 'Instrueren aanrijdende eenheden' },
+    { key: 'informeerMKA',      label: 'Informeer MKA' },
+    { key: 'overweegOpschaling',label: 'Overweeg vast op te schalen zonder code' },
+    { key: 'overweegInzet',     label: 'Overweeg vast inzet hulpdiensten' },
+    { key: 'achterwacht',       label: 'Achterwacht RAV ge\u00efnformeerd' },
+    { key: 'acgzGeinfo',        label: 'ACGZ ge\u00efnformeerd' },
+    { key: 'gewondenspreiding', label: 'Overweeg: gewondenspreiding activeren' },
+    { key: 'ziekenhuizenMKA',   label: 'Informeer: ziekenhuizen via MKA' },
+    { key: 'tvCC',              label: 'TV Command &amp; Control aangewezen' },
+    { key: 'tvTriage',          label: 'TV Triage aangewezen' },
+    { key: 'tvTreatment',       label: 'TV Treatment aangewezen' },
+    { key: 'tvTransport',       label: 'TV Transport aangewezen' },
+    { key: 'tvSecTriage',       label: 'TV Secundaire triage aangewezen' }
+  ];
+
+  function buildActies() {
+    const container = document.getElementById('actiesLijst');
+    container.innerHTML = '';
+    const a = incident.acties;
+    ACTIES_DEF.forEach(def => {
+      const label = document.createElement('label');
+      label.className = 'check-item';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = !!a[def.key];
+      cb.addEventListener('change', () => {
+        const prev = a[def.key];
+        a[def.key] = cb.checked;
+        saveIncident(incident);
+        if (!prev && cb.checked) {
+          addLog('Actie: ' + def.label.replace(/&amp;/g, '&'), 'system');
+        }
+      });
+      const span = document.createElement('span');
+      span.innerHTML = def.label;
+      label.appendChild(cb);
+      label.appendChild(span);
+      container.appendChild(label);
+    });
+  }
+
+  function initTV() {
+    const a = incident.acties;
+    const c = incident.cscattt;
+    // Pre-fill from CSCATTT if available
+    document.getElementById('tvCC').value           = a.tvCCCallsign    || c.commandCallsign || '';
+    document.getElementById('tvTriageField').value  = a.tvTriageCallsign || c.tvTriage       || '';
+    document.getElementById('tvTreatmentField').value  = a.tvTreatmentCallsign || c.tvTreatment || '';
+    document.getElementById('tvSecTriageField').value  = a.tvSecTriageCallsign || '';
+    document.getElementById('tvTransportField').value  = a.tvTransportCallsign || c.tvTransport || '';
+
+    ['tvCC','tvTriageField','tvTreatmentField','tvSecTriageField','tvTransportField'].forEach(id => {
+      document.getElementById(id).addEventListener('input', saveTV);
+    });
+  }
+
+  function saveTV() {
+    const a = incident.acties;
+    a.tvCCCallsign         = document.getElementById('tvCC').value;
+    a.tvTriageCallsign     = document.getElementById('tvTriageField').value;
+    a.tvTreatmentCallsign  = document.getElementById('tvTreatmentField').value;
+    a.tvSecTriageCallsign  = document.getElementById('tvSecTriageField').value;
+    a.tvTransportCallsign  = document.getElementById('tvTransportField').value;
+    saveIncident(incident);
+  }
+
+  buildActies();
+  initTV();
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

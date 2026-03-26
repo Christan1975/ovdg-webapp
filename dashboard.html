@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="dash-header">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+    <div>
+      <h1>OvD<span style="color:var(--yellow);">-G</span></h1>
+      <p id="regioLabel">Regio 25</p>
+    </div>
+    <button onclick="logout()" style="background:transparent; border:1px solid rgba(255,255,255,0.3); color:white; padding:8px 12px; border-radius:6px; font-size:0.75rem; cursor:pointer; margin-top:4px;">Uitloggen</button>
+  </div>
+</div>
+
+<!-- Active incident bar -->
+<div class="incident-bar hidden" id="incidentBar">
+  <span><span class="dot"></span>Actief incident — gestart <span id="incidentTime"></span></span>
+  <button onclick="goRapport()">Rapport / Afsluiten</button>
+</div>
+
+<!-- Module tiles -->
+<div class="dashboard-grid">
+  <a href="methane.html" class="tile tile-full" id="meldingTile" onclick="handleMelding(event)">
+    <span class="tile-label">Melding MKA</span>
+  </a>
+
+  <a href="cscattt.html"   class="tile"><span class="tile-label">CSCATTT</span></a>
+  <a href="opschaling.html" class="tile"><span class="tile-label">Opschaling</span></a>
+  <a href="mko-copi.html"  class="tile"><span class="tile-label">MKO / CoPI</span></a>
+  <a href="acties.html"    class="tile"><span class="tile-label">Acties</span></a>
+
+  <a href="tekenplaat.html" class="tile">
+    <span class="tile-icon">&#9998;</span>
+    <span class="tile-label">Tekenplaat / Plotschets</span>
+  </a>
+
+  <a href="telefoonboek.html" class="tile">
+    <span class="tile-icon">&#128222;</span>
+    <span class="tile-label">ACGZ / MKA</span>
+  </a>
+
+  <a href="igs.html" class="tile"><span class="tile-label">IGS</span></a>
+
+  <a href="overig.html" class="tile"><span class="tile-label">Overig</span></a>
+
+  <a href="logboek.html" class="tile">
+    <span class="tile-icon">&#128203;</span>
+    <span class="tile-label">Logboek</span>
+  </a>
+
+  <a href="rapport.html" class="tile">
+    <span class="tile-icon">&#128196;</span>
+    <span class="tile-label">Rapport / PDF</span>
+  </a>
+</div>
+
+<!-- Settings row -->
+<div class="dash-settings">
+  <div class="dash-settings-info">
+    <small>Regio / organisatie</small>
+    <span id="regioDisplay">Regio 25</span>
+  </div>
+  <button onclick="changeRegio()">Wijzigen</button>
+</div>
+
+<!-- Nieuwe melding modal -->
+<div class="modal-overlay hidden" id="meldingModal">
+  <div class="modal">
+    <h2>Nieuwe melding</h2>
+    <p>Is dit een nieuwe melding?</p>
+    <button class="btn btn-green btn-full" onclick="confirmNieuwe()">JA, NIEUWE MELDING</button>
+    <button class="btn btn-gray btn-full mb-0" onclick="continueMelding()">NEE, DOORGAAN</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  checkAuth();
+
+  const settings = getSettings();
+  document.getElementById('regioLabel').textContent   = settings.regio || 'Regio 25';
+  document.getElementById('regioDisplay').textContent = settings.regio || 'Regio 25';
+
+  // Show incident bar if active
+  if (hasActiveIncident()) {
+    const inc = getIncident();
+    const bar = document.getElementById('incidentBar');
+    bar.classList.remove('hidden');
+    if (inc && inc.startTime) {
+      const d = new Date(inc.startTime);
+      document.getElementById('incidentTime').textContent =
+        d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+    }
+  }
+
+  function handleMelding(e) {
+    e.preventDefault();
+    if (hasActiveIncident()) {
+      document.getElementById('meldingModal').classList.remove('hidden');
+    } else {
+      startNewIncident();
+      window.location.href = 'methane.html';
+    }
+  }
+
+  function confirmNieuwe() {
+    startNewIncident();
+    closeMeldingModal();
+    window.location.href = 'methane.html';
+  }
+
+  function continueMelding() {
+    closeMeldingModal();
+    window.location.href = 'methane.html';
+  }
+
+  function closeMeldingModal() {
+    document.getElementById('meldingModal').classList.add('hidden');
+  }
+
+  function goRapport() {
+    window.location.href = 'rapport.html';
+  }
+
+  function changeRegio() {
+    const s = getSettings();
+    const regio = prompt('Regio / organisatie naam:', s.regio || 'Regio 25');
+    if (regio !== null && regio.trim()) {
+      s.regio = regio.trim();
+      saveSettings(s);
+      document.getElementById('regioLabel').textContent   = s.regio;
+      document.getElementById('regioDisplay').textContent = s.regio;
+    }
+  }
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

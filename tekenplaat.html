@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G — Tekenplaat</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { overflow: hidden; }
+    #drawing-canvas { display: block; background: white; touch-action: none; cursor: crosshair; }
+  </style>
+</head>
+<body>
+
+<header class="app-header">
+  <button class="header-back" onclick="history.back()">&#8592;</button>
+  <div class="header-title">Tekenplaat / Plotschets</div>
+  <button class="header-btn" onclick="saveTekening()">Opslaan</button>
+</header>
+
+<canvas id="drawing-canvas"></canvas>
+
+<div class="canvas-toolbar">
+  <!-- Colors -->
+  <button class="color-swatch active" id="clr-rood"  style="background:#cc2200;" onclick="setColor('#cc2200',  this)" title="Rood"></button>
+  <button class="color-swatch"        id="clr-blauw" style="background:#1a44cc;" onclick="setColor('#1a44cc',  this)" title="Blauw"></button>
+  <button class="color-swatch"        id="clr-groen" style="background:#1a7a1a;" onclick="setColor('#1a7a1a',  this)" title="Groen"></button>
+  <button class="color-swatch"        id="clr-zwart" style="background:#111111;" onclick="setColor('#111111',  this)" title="Zwart"></button>
+
+  <div style="width:1px; height:28px; background:rgba(255,255,255,0.25);"></div>
+
+  <!-- Thickness -->
+  <button class="thick-btn" onclick="setThick(2,  this)" title="Dun">&#9135;</button>
+  <button class="thick-btn active" onclick="setThick(5,  this)" title="Normaal">&#9473;</button>
+  <button class="thick-btn" onclick="setThick(12, this)" title="Dik">&#9608;</button>
+
+  <div style="width:1px; height:28px; background:rgba(255,255,255,0.25);"></div>
+
+  <!-- Eraser / clear -->
+  <button class="thick-btn" onclick="toggleEraser(this)" id="eraserBtn" title="Gummetje">&#9683;</button>
+  <button class="thick-btn" onclick="clearCanvas()" title="Alles wissen" style="color:#ff8080;">&#128465;</button>
+  <button class="thick-btn" onclick="downloadTekening()" title="Downloaden">&#8681;</button>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  checkAuth();
+
+  const canvas  = document.getElementById('drawing-canvas');
+  const ctx     = canvas.getContext('2d');
+  const TOOLBAR_H = 60;
+  const HEADER_H  = 56;
+
+  let drawing  = false;
+  let color    = '#cc2200';
+  let lineW    = 5;
+  let erasing  = false;
+  let lastX    = 0, lastY = 0;
+
+  function resize() {
+    // Save current content
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight - HEADER_H - TOOLBAR_H;
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    if (e.touches) {
+      return { x: e.touches[0].clientX - r.left, y: e.touches[0].clientY - r.top };
+    }
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  function startDraw(e) {
+    e.preventDefault();
+    drawing = true;
+    const p = pos(e);
+    lastX = p.x; lastY = p.y;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, (erasing ? 20 : lineW) / 2, 0, Math.PI * 2);
+    ctx.fillStyle = erasing ? 'white' : color;
+    ctx.fill();
+  }
+
+  function draw(e) {
+    e.preventDefault();
+    if (!drawing) return;
+    const p = pos(e);
+    ctx.beginPath();
+    ctx.lineWidth   = erasing ? 20 : lineW;
+    ctx.strokeStyle = erasing ? 'white' : color;
+    ctx.lineCap     = 'round';
+    ctx.lineJoin    = 'round';
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    lastX = p.x; lastY = p.y;
+  }
+
+  function endDraw(e) {
+    if (!drawing) return;
+    drawing = false;
+    autoSave();
+  }
+
+  // Mouse
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup',   endDraw);
+  canvas.addEventListener('mouseleave', endDraw);
+  // Touch
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove',  draw,      { passive: false });
+  canvas.addEventListener('touchend',   endDraw);
+
+  function setColor(c, btn) {
+    color = c; erasing = false;
+    document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('eraserBtn').classList.remove('active');
+  }
+
+  function setThick(w, btn) {
+    lineW = w;
+    document.querySelectorAll('.thick-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('eraserBtn').classList.remove('active');
+  }
+
+  function toggleEraser(btn) {
+    erasing = !erasing;
+    btn.classList.toggle('active', erasing);
+    if (erasing) {
+      document.querySelectorAll('.color-swatch').forEach(b => b.classList.remove('active'));
+    }
+  }
+
+  function clearCanvas() {
+    if (confirm('Alles wissen?')) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      autoSave();
+    }
+  }
+
+  function autoSave() {
+    try {
+      localStorage.setItem(SK.TEKENPLAAT, canvas.toDataURL('image/png'));
+    } catch(e) {}
+  }
+
+  function saveTekening() {
+    autoSave();
+    alert('Tekenplaat opgeslagen!');
+  }
+
+  function downloadTekening() {
+    const a  = document.createElement('a');
+    a.href   = canvas.toDataURL('image/png');
+    a.download = 'plotschets.png';
+    a.click();
+  }
+
+  function loadSaved() {
+    const saved = localStorage.getItem(SK.TEKENPLAAT);
+    if (!saved) return;
+    const img = new Image();
+    img.onload = () => ctx.drawImage(img, 0, 0);
+    img.src = saved;
+  }
+
+  // Init
+  resize();
+  window.addEventListener('resize', resize);
+  loadSaved();
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

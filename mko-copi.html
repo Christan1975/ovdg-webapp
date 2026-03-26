@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G — MKO / CoPI</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <button class="header-back" onclick="history.back()">&#8592;</button>
+  <div class="header-title">MKO / CoPI</div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('basis')">Basisgegevens</button>
+  <button class="tab-btn" onclick="showTab('rondes')">CoPI Rondes</button>
+  <button class="tab-btn" onclick="showTab('besluit')">Besluitvorming</button>
+</div>
+
+<main>
+
+  <!-- BASISGEGEVENS -->
+  <div class="tab-section active" id="tab-basis">
+    <div class="section-hdr">Incident &mdash; tijdstip &amp; locatie</div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">Tijdstip afkondiging</label>
+        <input class="field-input" id="tijdstipAfkondiging" type="time">
+      </div>
+      <div class="field">
+        <label class="field-label">Tijdstip afschaling</label>
+        <input class="field-input" id="tijdstipAfschaling" type="time">
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Brongebied</label>
+      <input class="field-input" id="brongebied" type="text" placeholder="Locatie / omschrijving brongebied">
+    </div>
+    <div class="field">
+      <label class="field-label">Effectgebied</label>
+      <input class="field-input" id="effectgebied" type="text" placeholder="Locatie / omschrijving effectgebied">
+    </div>
+
+    <div class="section-hdr">Functionarissen</div>
+    <div class="field">
+      <label class="field-label">Leider CoPI</label>
+      <input class="field-input" id="leiderCopi" type="text" placeholder="Naam / callsign Leider CoPI">
+    </div>
+    <div class="field">
+      <label class="field-label">ACGZ &mdash; Alg. Commandant Geneeskundige Zorg</label>
+      <input class="field-input" id="acgz" type="text" placeholder="Naam / callsign ACGZ">
+    </div>
+    <div class="field">
+      <label class="field-label">HAG &mdash; Huisartsgeneeskundige</label>
+      <input class="field-input" id="hag" type="text" placeholder="Naam / callsign HAG">
+    </div>
+  </div>
+
+  <!-- CoPI RONDES -->
+  <div class="tab-section" id="tab-rondes">
+    <div class="section-hdr">CoPI Rondes</div>
+    <p style="font-size:0.8rem; color:rgba(0,0,0,0.6); margin-bottom:12px;">Registreer de besluiten per ronde.</p>
+
+    <div id="rondesContainer"></div>
+
+    <button class="btn btn-yellow btn-full" onclick="addRonde()">+ Nieuwe ronde toevoegen</button>
+  </div>
+
+  <!-- BESLUITVORMING -->
+  <div class="tab-section" id="tab-besluit">
+    <div class="section-hdr">Informatie aan bestuurder</div>
+    <div class="field">
+      <label class="field-label">Media (verwijtbaarheid &mdash; Wet van Pleuris)</label>
+      <textarea class="field-textarea" id="media" rows="2" placeholder="Mediageniekheid, verwijtbaarheid, reputatierisico"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Bestuurder (verantwoordelijkheid, reputatie, juridisch)</label>
+      <textarea class="field-textarea" id="bestuurder" rows="2" placeholder="Bestuurlijke consequenties, dilemma's, juridische aspecten"></textarea>
+    </div>
+
+    <div class="section-hdr">B &mdash; Besluitvorming</div>
+    <div class="field">
+      <label class="field-label">Besluiten / actielijst</label>
+      <textarea class="field-textarea" id="besluitenActielijst" rows="3" placeholder="Vastgelegde besluiten"></textarea>
+    </div>
+
+    <div class="section-hdr">Advies aan bestuurder</div>
+    <div class="field">
+      <label class="field-label">Probleemdefintie</label>
+      <textarea class="field-textarea" id="probleemdefintie" rows="3" placeholder="Feitelijke beschrijving &middot; Risico's &middot; Best-real-worst case &middot; Invalshoeken (inhoud / burger / media / bestuurder)"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Oplossingsmogelijkheden</label>
+      <textarea class="field-textarea" id="oplossingsmogelijkheden" rows="3" placeholder="Onderbouwd (evt. door experts) &middot; Concreet in tijd &middot; Nadelen benoemd"></textarea>
+    </div>
+    <div class="field">
+      <label class="field-label">Beargumenteerde voorkeursoplossing</label>
+      <textarea class="field-textarea" id="voorkeursoplossing" rows="2" placeholder="Aanbeveling met argumentatie"></textarea>
+    </div>
+    <div style="height:24px;"></div>
+  </div>
+
+</main>
+
+<script src="js/app.js"></script>
+<script>
+  checkAuth();
+  let incident = getIncident();
+  if (!incident) { incident = startNewIncident(); }
+
+  function showTab(id) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    const tabs = ['basis','rondes','besluit'];
+    document.querySelectorAll('.tab-btn')[tabs.indexOf(id)].classList.add('active');
+  }
+
+  function init() {
+    const mk = incident.mkoCopi;
+    const fields = ['tijdstipAfkondiging','tijdstipAfschaling','brongebied','effectgebied',
+                    'leiderCopi','acgz','hag','media','bestuurder',
+                    'besluitenActielijst','probleemdefintie','oplossingsmogelijkheden','voorkeursoplossing'];
+    fields.forEach(f => {
+      const el = document.getElementById(f);
+      if (el) el.value = mk[f] || '';
+      if (el) el.addEventListener('input', saveForm);
+    });
+    renderRondes();
+  }
+
+  function saveForm() {
+    const mk = incident.mkoCopi;
+    ['tijdstipAfkondiging','tijdstipAfschaling','brongebied','effectgebied',
+     'leiderCopi','acgz','hag','media','bestuurder',
+     'besluitenActielijst','probleemdefintie','oplossingsmogelijkheden','voorkeursoplossing'].forEach(f => {
+      const el = document.getElementById(f);
+      if (el) mk[f] = el.value;
+    });
+    saveIncident(incident);
+  }
+
+  function addRonde() {
+    const mk = incident.mkoCopi;
+    mk.rondes.push({ ronde: mk.rondes.length + 1, tijdstip: formatTime(), besluiten: '' });
+    saveIncident(incident);
+    renderRondes();
+    addLog('CoPI Ronde ' + mk.rondes.length + ' gestart', 'system');
+  }
+
+  function renderRondes() {
+    const container = document.getElementById('rondesContainer');
+    container.innerHTML = '';
+    const mk = incident.mkoCopi;
+    if (mk.rondes.length === 0) {
+      container.innerHTML = '<p style="font-size:0.82rem; color:rgba(0,0,0,0.5); font-style:italic; margin-bottom:12px;">Geen rondes geregistreerd.</p>';
+      return;
+    }
+    mk.rondes.forEach((r, i) => {
+      const div = document.createElement('div');
+      div.style.cssText = 'background:rgba(255,255,255,0.3); border-radius:10px; padding:14px; margin-bottom:10px;';
+      div.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+          '<strong style="font-size:0.9rem;">Ronde ' + r.ronde + '</strong>' +
+          '<button onclick="removeRonde(' + i + ')" style="background:none; border:none; color:var(--danger); font-size:1.1rem; cursor:pointer;">&#10005;</button>' +
+        '</div>' +
+        '<div class="field-row">' +
+          '<div class="field mb-0">' +
+            '<label class="field-label">Tijdstip</label>' +
+            '<input class="field-input" type="time" value="' + (r.tijdstip || '') + '" onchange="updateRonde(' + i + ', \'tijdstip\', this.value)">' +
+          '</div>' +
+        '</div>' +
+        '<div class="field mb-0" style="margin-top:10px;">' +
+          '<label class="field-label">Besluiten</label>' +
+          '<textarea class="field-textarea" rows="3" oninput="updateRonde(' + i + ', \'besluiten\', this.value)">' + (r.besluiten || '') + '</textarea>' +
+        '</div>';
+      container.appendChild(div);
+    });
+  }
+
+  function updateRonde(idx, field, value) {
+    incident.mkoCopi.rondes[idx][field] = value;
+    saveIncident(incident);
+  }
+
+  function removeRonde(idx) {
+    incident.mkoCopi.rondes.splice(idx, 1);
+    // Renumber
+    incident.mkoCopi.rondes.forEach((r, i) => { r.ronde = i + 1; });
+    saveIncident(incident);
+    renderRondes();
+  }
+
+  init();
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

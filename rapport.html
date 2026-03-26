@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G — Rapport</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header no-print">
+  <button class="header-back" onclick="history.back()">&#8592;</button>
+  <div class="header-title">Rapport / PDF
+    <span class="header-sub">Samenvatting incident &amp; afsluiting</span>
+  </div>
+  <button class="header-btn" onclick="window.print()">&#128438; Print</button>
+</header>
+
+<main class="rapport-container">
+
+  <!-- Acties no-print -->
+  <div class="no-print" style="margin-bottom:20px;">
+    <button class="btn btn-yellow btn-full" onclick="window.print()">&#128438;&nbsp; Afdrukken / Opslaan als PDF</button>
+    <button class="btn btn-red btn-full" id="sluitBtn" onclick="confirmSluit()" style="margin-bottom:0;">&#9209;&nbsp; Incident afsluiten &amp; wissen</button>
+  </div>
+
+  <!-- Print header -->
+  <div id="rapportHeader" style="margin-bottom:20px;">
+    <h1 style="font-size:1.6rem; font-weight:800; color:var(--header); margin-bottom:2px;">OvD-G — Incidentrapport</h1>
+    <div id="rapportMeta" style="font-size:0.82rem; color:#555;"></div>
+  </div>
+
+  <!-- METHANE -->
+  <div class="rapport-section">
+    <div class="rapport-title">METHANE — Melding MKA</div>
+    <table class="data-table" id="methaneTable">
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- CSCATTT -->
+  <div class="rapport-section">
+    <div class="rapport-title">CSCATTT — Situatiebeoordeling</div>
+    <table class="data-table" id="cscatttTable">
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Triage totalen -->
+  <div class="rapport-section">
+    <div class="rapport-title">Slachtofferaantallen</div>
+    <table class="data-table" id="triageTable">
+      <thead>
+        <tr>
+          <th>T1 (Rood)</th><th>T2 (Geel)</th><th>T3 (Groen)</th><th>T0 (Zwart)</th><th>Totaal</th>
+        </tr>
+      </thead>
+      <tbody><tr id="triageRow"></tr></tbody>
+    </table>
+  </div>
+
+  <!-- Opschaling -->
+  <div class="rapport-section">
+    <div class="rapport-title">Opschaling</div>
+    <table class="data-table" id="opschalingTable">
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Acties -->
+  <div class="rapport-section">
+    <div class="rapport-title">Acties &amp; Taakverantwoordelijken</div>
+    <div id="actiesRapport"></div>
+  </div>
+
+  <!-- MKO / CoPI -->
+  <div class="rapport-section" id="mkoSection">
+    <div class="rapport-title">MKO / CoPI</div>
+    <table class="data-table" id="mkoTable">
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- IGS -->
+  <div class="rapport-section" id="igsSection">
+    <div class="rapport-title">IGS — Gevaarlijke Stoffen</div>
+    <table class="data-table" id="igsTable">
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- Notities -->
+  <div class="rapport-section" id="notitiesSection">
+    <div class="rapport-title">Notities</div>
+    <div id="notitiesContent" style="font-size:0.83rem; white-space:pre-wrap; line-height:1.7;"></div>
+  </div>
+
+  <!-- Logboek -->
+  <div class="rapport-section">
+    <div class="rapport-title">Logboek</div>
+    <div class="log-list" id="logboekRapport"></div>
+  </div>
+
+  <div style="height:30px;"></div>
+</main>
+
+<!-- Bevestigingsmodal afsluiten -->
+<div class="modal-overlay hidden no-print" id="sluitModal">
+  <div class="modal">
+    <h2>Incident afsluiten</h2>
+    <p>Alle incidentdata wordt gewist. Zorg dat u het rapport heeft afgedrukt of opgeslagen als PDF.</p>
+    <button class="btn btn-red btn-full" onclick="sluitIncident()">JA, AFSLUITEN &amp; WISSEN</button>
+    <button class="btn btn-gray btn-full mb-0" onclick="document.getElementById('sluitModal').classList.add('hidden')">Annuleren</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  checkAuth();
+  const incident = getIncident();
+  if (!incident) {
+    document.querySelector('main').innerHTML = '<p style="text-align:center; padding:40px; color:rgba(0,0,0,0.5);">Geen actief incident gevonden. <a href="dashboard.html">Terug naar dashboard</a></p>';
+  } else {
+    buildRapport();
+  }
+
+  function row(label, value) {
+    if (!value) return '';
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td style="font-weight:700; width:38%; font-size:0.8rem;">' + escHtml(label) + '</td>'
+                 + '<td style="font-size:0.82rem;">' + escHtml(value) + '</td>';
+    return tr;
+  }
+
+  function append(tbody, label, value) {
+    const r = row(label, value);
+    if (r) tbody.appendChild(r);
+  }
+
+  function escHtml(s) {
+    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function buildRapport() {
+    const m  = incident.methane  || {};
+    const cs = incident.cscattt  || {};
+    const op = incident.opschaling || {};
+    const ac = incident.acties   || {};
+    const mk = incident.mkoCopi  || {};
+    const ig = incident.igs      || {};
+
+    // Meta
+    const startD = incident.startTime ? new Date(incident.startTime) : null;
+    const settings = getSettings();
+    document.getElementById('rapportMeta').innerHTML =
+      'Regio: <strong>' + escHtml(settings.regio || 'Regio 25') + '</strong> &nbsp;|&nbsp; '
+      + (startD ? 'Aanvang: <strong>' + startD.toLocaleDateString('nl-NL') + ' ' + startD.toLocaleTimeString('nl-NL', {hour:'2-digit',minute:'2-digit'}) + '</strong>' : '');
+
+    // METHANE
+    const mBody = document.querySelector('#methaneTable tbody');
+    const total = (parseInt(m.t1)||0)+(parseInt(m.t2)||0)+(parseInt(m.t3)||0)+(parseInt(m.t0)||0);
+    append(mBody, 'M — Major incident?', m.major);
+    append(mBody, 'E — Exacte locatie', m.location);
+    append(mBody, 'T — Type incident', [m.thema, m.incidenttype].filter(Boolean).join(' / ') + (m.toelichting ? ': ' + m.toelichting : ''));
+    append(mBody, 'H — Hazards', [m.gevaartype, m.gevaarToelichting].filter(Boolean).join(': '));
+    append(mBody, 'A — Aanrijdroute / Toegang', m.access);
+    append(mBody, 'N — Aantal slachtoffers', total ? 'T1: '+(m.t1||0)+', T2: '+(m.t2||0)+', T3: '+(m.t3||0)+', T0: '+(m.t0||0)+' — Totaal: '+total : null);
+    append(mBody, 'E — Emergency services', m.emergencyServices);
+    if (m.windrichting || m.windkracht || m.temperatuur) {
+      append(mBody, 'Weeromstandigheden', [m.windrichting ? 'Wind: '+m.windrichting : '', m.windkracht ? m.windkracht+' Bft' : '', m.temperatuur ? m.temperatuur+'°C' : '', m.bijzonderheden].filter(Boolean).join(', '));
+    }
+
+    // CSCATTT
+    const csBody = document.querySelector('#cscatttTable tbody');
+    append(csBody, 'Command callsign', cs.commandCallsign);
+    if (cs.safetyNotes) append(csBody, 'Safety — veiligheid', cs.safetyNotes);
+    if (cs.communicationNotes) append(csBody, 'Communication', cs.communicationNotes);
+    if (cs.assessmentNotes) append(csBody, 'Assessment', cs.assessmentNotes);
+    append(csBody, 'GVP-locatie', cs.gvp);
+    append(csBody, 'T3-locatie', cs.t3loc);
+    append(csBody, 'TV Triage', cs.tvTriage);
+    append(csBody, 'TV Treatment', cs.tvTreatment);
+    append(csBody, 'Aanvoerroute', cs.aanvoerroute);
+    append(csBody, 'Afvoerroute', cs.afvoerroute);
+    append(csBody, 'Ziekenhuizen', cs.ziekenhuizen);
+    append(csBody, 'TV Transport', cs.tvTransport);
+    append(csBody, 'Calamiteitenhospitaal', cs.calamiteitenhospitaal);
+
+    // Triage
+    const tRow = document.getElementById('triageRow');
+    const cells = [m.t1||0, m.t2||0, m.t3||0, m.t0||0, total];
+    cells.forEach(n => { const td = document.createElement('td'); td.textContent = n; td.style.fontSize='1rem'; td.style.fontWeight='700'; td.style.textAlign='center'; tRow.appendChild(td); });
+
+    // Opschaling
+    const opBody = document.querySelector('#opschalingTable tbody');
+    append(opBody, 'Code', op.code ? 'Code ' + op.code : null);
+    append(opBody, 'GRIP', op.grip ? 'GRIP ' + op.grip : null);
+    append(opBody, 'Notities', op.notes);
+
+    // Acties
+    const ACTIES_DEF = [
+      { key: 'instrueren',         label: 'Instrueren aanrijdende eenheden' },
+      { key: 'informeerMKA',       label: 'Informeer MKA' },
+      { key: 'overweegOpschaling', label: 'Overweeg vast op te schalen zonder code' },
+      { key: 'overweegInzet',      label: 'Overweeg vast inzet hulpdiensten' },
+      { key: 'achterwacht',        label: 'Achterwacht RAV geïnformeerd' },
+      { key: 'acgzGeinfo',         label: 'ACGZ geïnformeerd' },
+      { key: 'gewondenspreiding',  label: 'Gewondenspreiding geactiveerd' },
+      { key: 'ziekenhuizenMKA',    label: 'Ziekenhuizen via MKA geïnformeerd' },
+      { key: 'tvCC',               label: 'TV Command & Control aangewezen' },
+      { key: 'tvTriage',           label: 'TV Triage aangewezen' },
+      { key: 'tvTreatment',        label: 'TV Treatment aangewezen' },
+      { key: 'tvTransport',        label: 'TV Transport aangewezen' },
+      { key: 'tvSecTriage',        label: 'TV Secundaire triage aangewezen' }
+    ];
+    const actiesDiv = document.getElementById('actiesRapport');
+    const done   = ACTIES_DEF.filter(d => ac[d.key]);
+    const undone = ACTIES_DEF.filter(d => !ac[d.key]);
+
+    let html = '<table class="data-table"><tbody>';
+    done.forEach(d => { html += '<tr><td style="width:22px; color:var(--safe); font-weight:700;">&#10003;</td><td style="font-size:0.82rem;">' + escHtml(d.label) + '</td></tr>'; });
+    undone.forEach(d => { html += '<tr><td style="width:22px; color:#bbb;">&#9633;</td><td style="font-size:0.82rem; color:#999;">' + escHtml(d.label) + '</td></tr>'; });
+    html += '</tbody></table>';
+
+    // TV callsigns
+    const tvLines = [
+      ['TV Command & Control', ac.tvCCCallsign],
+      ['TV Triage', ac.tvTriageCallsign],
+      ['TV Treatment', ac.tvTreatmentCallsign],
+      ['TV Secundaire triage', ac.tvSecTriageCallsign],
+      ['TV Transport', ac.tvTransportCallsign]
+    ].filter(r => r[1]);
+    if (tvLines.length) {
+      html += '<table class="data-table" style="margin-top:8px;"><thead><tr><th>Taakverantwoordelijke</th><th>Callsign / eenheid</th></tr></thead><tbody>';
+      tvLines.forEach(r => { html += '<tr><td style="font-size:0.82rem; font-weight:700;">' + escHtml(r[0]) + '</td><td style="font-size:0.82rem;">' + escHtml(r[1]) + '</td></tr>'; });
+      html += '</tbody></table>';
+    }
+    actiesDiv.innerHTML = html;
+
+    // MKO / CoPI
+    const mkBody = document.querySelector('#mkoTable tbody');
+    append(mkBody, 'Leider CoPI', mk.leiderCopi);
+    append(mkBody, 'ACGZ', mk.acgz);
+    append(mkBody, 'HAG', mk.hag);
+    append(mkBody, 'Brongebied', mk.brongebied);
+    append(mkBody, 'Effectgebied', mk.effectgebied);
+    append(mkBody, 'Tijdstip afkondiging', mk.tijdstipAfkondiging);
+    append(mkBody, 'Tijdstip afschaling', mk.tijdstipAfschaling);
+    append(mkBody, 'Besluitenlijst', mk.besluitenActielijst);
+    append(mkBody, 'Probleemdefintie', mk.probleemdefintie);
+    append(mkBody, 'Oplossingsrichtingen', mk.oplossingsmogelijkheden);
+    append(mkBody, 'Voorkeursoplossing', mk.voorkeursoplossing);
+
+    // CoPI rondes
+    if (mk.rondes && mk.rondes.length > 0) {
+      const rondesDiv = document.createElement('div');
+      rondesDiv.style.marginTop = '12px';
+      const rondesTitle = document.createElement('div');
+      rondesTitle.style.cssText = 'font-weight:700; font-size:0.82rem; margin-bottom:8px; color:var(--header);';
+      rondesTitle.textContent = 'CoPI Rondes';
+      rondesDiv.appendChild(rondesTitle);
+      mk.rondes.forEach(r => {
+        const rDiv = document.createElement('div');
+        rDiv.style.cssText = 'border-left:3px solid var(--header); padding:6px 10px; margin-bottom:6px; font-size:0.82rem;';
+        rDiv.innerHTML = '<strong>Ronde ' + r.ronde + '</strong>'
+          + (r.tijdstip ? ' &mdash; ' + escHtml(r.tijdstip) : '')
+          + (r.besluiten ? '<br>' + escHtml(r.besluiten) : '');
+        rondesDiv.appendChild(rDiv);
+      });
+      document.getElementById('mkoSection').appendChild(rondesDiv);
+    }
+
+    if (!mkBody.children.length && (!mk.rondes || !mk.rondes.length)) {
+      document.getElementById('mkoSection').style.display = 'none';
+    }
+
+    // IGS
+    const igBody = document.querySelector('#igsTable tbody');
+    append(igBody, 'Stofnaam', ig.stofnaam);
+    append(igBody, 'GEVI-nummer', ig.geviNr);
+    append(igBody, 'UN-nummer', ig.unNr);
+    if (ig.ontsmettingVereist) append(igBody, 'Ontsmetting', 'Vereist' + (ig.ontsmettingLocatie ? ' — ' + ig.ontsmettingLocatie : '') + (ig.ontsmettingOperationeel ? ' (operationeel)' : ''));
+    append(igBody, 'Antidotum / behandelprotocol', ig.antidotum);
+    append(igBody, 'CBRN-ziekenhuis', ig.cbrnZiekenhuis);
+    append(igBody, 'Medische notities', ig.medischeNotities);
+    append(igBody, 'Alarmering notities', ig.alarmeringNotities);
+    if (!igBody.children.length) document.getElementById('igsSection').style.display = 'none';
+
+    // Notities
+    const notities = incident.notities || '';
+    if (notities.trim()) {
+      document.getElementById('notitiesContent').textContent = notities;
+    } else {
+      document.getElementById('notitiesSection').style.display = 'none';
+    }
+
+    // Logboek
+    const logDiv = document.getElementById('logboekRapport');
+    const entries = (incident.logboek || []);
+    if (!entries.length) {
+      logDiv.innerHTML = '<p style="color:#999; font-size:0.82rem;">Geen logberichten.</p>';
+    } else {
+      entries.forEach(e => {
+        const row2 = document.createElement('div');
+        row2.className = 'log-entry';
+        row2.innerHTML = '<span class="log-time">' + escHtml(e.tijd || '') + '</span>'
+          + '<span class="' + (e.type === 'system' ? 'log-system' : '') + '">' + escHtml(e.tekst) + '</span>';
+        logDiv.appendChild(row2);
+      });
+    }
+  }
+
+  function confirmSluit() {
+    document.getElementById('sluitModal').classList.remove('hidden');
+  }
+
+  function sluitIncident() {
+    addLog('Incident afgesloten', 'system');
+    localStorage.removeItem('ovdg_incident');
+    window.location.href = 'dashboard.html';
+  }
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

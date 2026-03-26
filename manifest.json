@@ -1,0 +1,18 @@
+{
+  "name": "OvD-G — Officier van Dienst Geneeskundig",
+  "short_name": "OvD-G",
+  "description": "Digitaal werkboek voor de Officier van Dienst Geneeskundig bij grootschalig geneeskundig optreden.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b3d20",
+  "theme_color": "#1b3d20",
+  "icons": [
+    {
+      "src": "img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

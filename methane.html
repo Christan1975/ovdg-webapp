@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G — METHANE</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+
+<header class="app-header">
+  <button class="header-back" onclick="history.back()">&#8592;</button>
+  <div class="header-title">METHANE
+    <span class="header-sub">Melding MKA</span>
+  </div>
+  <button class="header-btn" onclick="sendToCSCATTT()">CSCATTT &#8594;</button>
+</header>
+
+<main>
+  <!-- M -->
+  <div class="section-hdr">M &mdash; Major incident</div>
+  <div class="field">
+    <textarea class="field-textarea" id="major" rows="3" placeholder="Beschrijf het incident..."></textarea>
+  </div>
+
+  <!-- E -->
+  <div class="section-hdr">E &mdash; Exact location</div>
+  <div class="field" style="display:flex; gap:10px; align-items:flex-end;">
+    <div style="flex:1;">
+      <input class="field-input" id="location" type="text" placeholder="Gemeente / adres / omgeving">
+    </div>
+    <button class="btn btn-yellow btn-sm" onclick="openMap()" style="flex-shrink:0; margin-bottom:5px;">&#128204; Kaart</button>
+  </div>
+  <div class="field" id="coordsDisplay" style="display:none;">
+    <span class="small-note" id="coordsText"></span>
+  </div>
+
+  <!-- T -->
+  <div class="section-hdr">T &mdash; Type of incident</div>
+  <div class="field">
+    <label class="field-label">Thema</label>
+    <select class="field-select" id="thema" onchange="onThemaChange()">
+      <option value="">— kies thema —</option>
+    </select>
+  </div>
+  <div class="field">
+    <label class="field-label">Incidenttype</label>
+    <select class="field-select" id="incidenttype">
+      <option value="">— kies eerst thema —</option>
+    </select>
+  </div>
+  <div class="field">
+    <label class="field-label">Toelichting / specificatie</label>
+    <input class="field-input" id="toelichting" type="text" placeholder="bijv. chloorgaslekkage, brand kantoorpand">
+  </div>
+
+  <!-- H -->
+  <div class="section-hdr">H &mdash; Hazards</div>
+  <div class="field">
+    <label class="field-label">Gevaartype</label>
+    <select class="field-select" id="gevaartype">
+      <option value="">— kies gevaar —</option>
+    </select>
+  </div>
+  <div class="field">
+    <label class="field-label">Toelichting (GEVI-nr, stofnaam, windrichting gevaar)</label>
+    <input class="field-input" id="gevaarToelichting" type="text" placeholder="bijv. GEVI 266/1017, bovenwinds benaderen">
+  </div>
+
+  <!-- A -->
+  <div class="section-hdr">A &mdash; Access</div>
+  <div class="field">
+    <textarea class="field-textarea" id="access" rows="2" placeholder="Aan- en afvoerroutes, loodspost..."></textarea>
+  </div>
+
+  <!-- N -->
+  <div class="section-hdr">N &mdash; Number of casualties</div>
+  <div class="triage-grid">
+    <div class="triage-cell">
+      <label class="t-rood">T1 &mdash; Rood</label>
+      <input type="number" id="t1" min="0" value="0" oninput="updateTotal()">
+    </div>
+    <div class="triage-cell">
+      <label class="t-geel">T2 &mdash; Geel</label>
+      <input type="number" id="t2" min="0" value="0" oninput="updateTotal()">
+    </div>
+    <div class="triage-cell">
+      <label class="t-groen">T3 &mdash; Groen</label>
+      <input type="number" id="t3" min="0" value="0" oninput="updateTotal()">
+    </div>
+    <div class="triage-cell">
+      <label class="t-zwart">T0 &mdash; Zwart</label>
+      <input type="number" id="t0" min="0" value="0" oninput="updateTotal()">
+    </div>
+  </div>
+  <div style="text-align:center; font-weight:700; font-size:1.1rem; margin: 8px 0 16px; color:var(--header);">
+    Totaal: <span id="totalCasualties">0</span>
+  </div>
+
+  <!-- E2 -->
+  <div class="section-hdr">E &mdash; Emergency services</div>
+  <div class="field">
+    <label class="field-label">Aanwezige / gevraagde eenheden</label>
+    <textarea class="field-textarea" id="emergencyServices" rows="2" placeholder="bijv. 3 ambulances aanwezig, politie ter plaatse, brandweer onderweg"></textarea>
+  </div>
+
+  <!-- Weather (extra / H-omgeving) -->
+  <div class="section-hdr">Weersomstandigheden</div>
+  <div class="field">
+    <label class="field-label">Windrichting</label>
+    <select class="field-select" id="windrichting">
+      <option value="">— kies richting —</option>
+    </select>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label class="field-label">Windkracht (Bft)</label>
+      <input class="field-input" id="windkracht" type="number" min="0" max="12" placeholder="0&ndash;12">
+    </div>
+    <div class="field">
+      <label class="field-label">Temperatuur (&deg;C)</label>
+      <input class="field-input" id="temperatuur" type="number" placeholder="Graden">
+    </div>
+  </div>
+  <div class="field">
+    <label class="field-label">Bijzonderheden / inzetplan</label>
+    <textarea class="field-textarea" id="bijzonderheden" rows="2" placeholder="Risico's omgeving, bijzonderheden inzetplan"></textarea>
+  </div>
+
+  <div style="height:20px;"></div>
+  <button class="btn btn-yellow btn-full" onclick="sendToCSCATTT()">Doorgaan naar CSCATTT &#8594;</button>
+  <div style="height:24px;"></div>
+</main>
+
+<!-- Map modal -->
+<div class="map-modal hidden" id="mapModal">
+  <div class="map-modal-header">
+    <button onclick="closeMap()" style="background:none; border:none; color:white; font-size:1.4rem; cursor:pointer; padding:4px 8px;">&#8592;</button>
+    <input type="text" id="mapSearch" placeholder="Zoek adres of straat..." onkeydown="if(event.key==='Enter') searchAddress()">
+    <button onclick="searchAddress()">Zoek</button>
+  </div>
+  <div id="leaflet-map" style="flex:1;"></div>
+  <div class="map-footer">
+    <span id="mapCoords">Tik op de kaart om een locatie te kiezen</span>
+    <button onclick="useMapLocation()" style="background:var(--yellow); color:var(--black); border:none; padding:8px 16px; border-radius:6px; font-weight:700; cursor:pointer; font-family:inherit;">Gebruik</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  checkAuth();
+
+  let incident = getIncident();
+  if (!incident) { incident = startNewIncident(); }
+
+  let map = null, mapMarker = null, selectedLat = null, selectedLng = null;
+
+  // ── INIT ────────────────────────────────────────────────────
+  function init() {
+    const m = incident.methane;
+
+    // Populate thema select
+    buildThemaSelect(document.getElementById('thema'), m.thema);
+    buildIncidenttypeSelect(document.getElementById('incidenttype'), m.thema, m.incidenttype);
+
+    // Populate gevaar select
+    const gSel = document.getElementById('gevaartype');
+    gSel.innerHTML = '<option value="">— kies gevaar —</option>';
+    GEVAAR_TYPES.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g; opt.textContent = g;
+      if (g === m.gevaartype) opt.selected = true;
+      gSel.appendChild(opt);
+    });
+
+    // Populate windrichting
+    const wSel = document.getElementById('windrichting');
+    wSel.innerHTML = '<option value="">— kies richting —</option>';
+    WINDRICHTINGEN.forEach(w => {
+      const opt = document.createElement('option');
+      opt.value = w; opt.textContent = w;
+      if (w === m.windrichting) opt.selected = true;
+      wSel.appendChild(opt);
+    });
+
+    // Fill fields
+    document.getElementById('major').value            = m.major || '';
+    document.getElementById('location').value         = m.location || '';
+    document.getElementById('toelichting').value      = m.toelichting || '';
+    document.getElementById('gevaarToelichting').value = m.gevaarToelichting || '';
+    document.getElementById('access').value           = m.access || '';
+    document.getElementById('t1').value               = m.t1 || 0;
+    document.getElementById('t2').value               = m.t2 || 0;
+    document.getElementById('t3').value               = m.t3 || 0;
+    document.getElementById('t0').value               = m.t0 || 0;
+    document.getElementById('emergencyServices').value = m.emergencyServices || '';
+    document.getElementById('windkracht').value       = m.windkracht || '';
+    document.getElementById('temperatuur').value      = m.temperatuur || '';
+    document.getElementById('bijzonderheden').value   = m.bijzonderheden || '';
+
+    if (m.locationLat && m.locationLng) {
+      selectedLat = m.locationLat; selectedLng = m.locationLng;
+      document.getElementById('coordsDisplay').style.display = 'block';
+      document.getElementById('coordsText').textContent = 'Kaartlocatie: ' + m.locationLat.toFixed(5) + ', ' + m.locationLng.toFixed(5);
+    }
+    updateTotal();
+
+    // Auto-save on any change
+    document.querySelectorAll('input, textarea, select').forEach(el => {
+      el.addEventListener('input',  saveForm);
+      el.addEventListener('change', saveForm);
+    });
+  }
+
+  function onThemaChange() {
+    const thema = document.getElementById('thema').value;
+    buildIncidenttypeSelect(document.getElementById('incidenttype'), thema, '');
+    saveForm();
+  }
+
+  function updateTotal() {
+    const t = ['t1', 't2', 't3', 't0'].reduce((s, id) => s + (parseInt(document.getElementById(id).value) || 0), 0);
+    document.getElementById('totalCasualties').textContent = t;
+  }
+
+  function saveForm() {
+    const m = incident.methane;
+    m.major             = document.getElementById('major').value;
+    m.location          = document.getElementById('location').value;
+    m.thema             = document.getElementById('thema').value;
+    m.incidenttype      = document.getElementById('incidenttype').value;
+    m.toelichting       = document.getElementById('toelichting').value;
+    m.gevaartype        = document.getElementById('gevaartype').value;
+    m.gevaarToelichting = document.getElementById('gevaarToelichting').value;
+    m.access            = document.getElementById('access').value;
+    m.t1                = parseInt(document.getElementById('t1').value) || 0;
+    m.t2                = parseInt(document.getElementById('t2').value) || 0;
+    m.t3                = parseInt(document.getElementById('t3').value) || 0;
+    m.t0                = parseInt(document.getElementById('t0').value) || 0;
+    m.emergencyServices = document.getElementById('emergencyServices').value;
+    m.windrichting      = document.getElementById('windrichting').value;
+    m.windkracht        = document.getElementById('windkracht').value;
+    m.temperatuur       = document.getElementById('temperatuur').value;
+    m.bijzonderheden    = document.getElementById('bijzonderheden').value;
+    if (selectedLat) { m.locationLat = selectedLat; m.locationLng = selectedLng; }
+    saveIncident(incident);
+  }
+
+  function sendToCSCATTT() {
+    saveForm();
+    window.location.href = 'cscattt.html';
+  }
+
+  // ── MAP ─────────────────────────────────────────────────────
+  function openMap() {
+    document.getElementById('mapModal').classList.remove('hidden');
+    if (!map) {
+      map = L.map('leaflet-map').setView([52.2, 5.3], 9);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+      map.on('click', function(e) {
+        placeMarker(e.latlng.lat, e.latlng.lng);
+        reverseGeocode(e.latlng.lat, e.latlng.lng);
+      });
+    } else {
+      setTimeout(() => map.invalidateSize(), 100);
+    }
+    // If existing location, center on it
+    if (selectedLat) {
+      map.setView([selectedLat, selectedLng], 14);
+      placeMarker(selectedLat, selectedLng);
+    }
+  }
+
+  function placeMarker(lat, lng) {
+    selectedLat = lat; selectedLng = lng;
+    if (mapMarker) map.removeLayer(mapMarker);
+    mapMarker = L.marker([lat, lng]).addTo(map);
+    document.getElementById('mapCoords').textContent = lat.toFixed(5) + ', ' + lng.toFixed(5);
+  }
+
+  function reverseGeocode(lat, lng) {
+    fetch('https://nominatim.openstreetmap.org/reverse?format=json&lat=' + lat + '&lon=' + lng)
+      .then(r => r.json())
+      .then(d => {
+        if (d && d.display_name) {
+          document.getElementById('mapCoords').textContent = d.display_name;
+        }
+      })
+      .catch(() => {});
+  }
+
+  function searchAddress() {
+    const q = document.getElementById('mapSearch').value.trim();
+    if (!q) return;
+    fetch('https://nominatim.openstreetmap.org/search?format=json&q=' + encodeURIComponent(q) + '&countrycodes=nl&limit=1')
+      .then(r => r.json())
+      .then(data => {
+        if (data && data.length > 0) {
+          const lat = parseFloat(data[0].lat), lng = parseFloat(data[0].lon);
+          map.setView([lat, lng], 15);
+          placeMarker(lat, lng);
+          document.getElementById('mapCoords').textContent = data[0].display_name;
+        } else {
+          alert('Adres niet gevonden.');
+        }
+      })
+      .catch(() => alert('Zoekopdracht mislukt. Controleer de internetverbinding.'));
+  }
+
+  function useMapLocation() {
+    if (!selectedLat) { alert('Tik eerst op de kaart.'); return; }
+    const addr = document.getElementById('mapCoords').textContent;
+    document.getElementById('location').value = addr;
+    document.getElementById('coordsDisplay').style.display = 'block';
+    document.getElementById('coordsText').textContent = 'Kaartlocatie: ' + selectedLat.toFixed(5) + ', ' + selectedLng.toFixed(5);
+    incident.methane.locationLat = selectedLat;
+    incident.methane.locationLng = selectedLng;
+    incident.methane.location    = addr;
+    saveIncident(incident);
+    closeMap();
+  }
+
+  function closeMap() {
+    document.getElementById('mapModal').classList.add('hidden');
+  }
+
+  init();
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

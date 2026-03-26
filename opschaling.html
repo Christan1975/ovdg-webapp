@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G — Opschaling &amp; GRIP</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <button class="header-back" onclick="history.back()">&#8592;</button>
+  <div class="header-title">Opschaling &amp; GRIP</div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('codes')">Incidentcodes</button>
+  <button class="tab-btn" onclick="showTab('grip')">GRIP-niveaus</button>
+  <button class="tab-btn" onclick="showTab('teams')">Crisisteams</button>
+</div>
+
+<main>
+
+  <!-- INCIDENTCODES -->
+  <div class="tab-section active" id="tab-codes">
+    <p style="font-size:0.8rem; color:rgba(0,0,0,0.6); margin-bottom:12px; font-style:italic;">
+      Raadpleegbaar overzicht &mdash; LPO bijlage 5.7<br>
+      Selecteer de huidige incidentcode om te registreren.
+    </p>
+
+    <div id="currentCode" class="hidden" style="background:var(--header); color:white; border-radius:10px; padding:12px 16px; margin-bottom:14px; text-align:center;">
+      <div style="font-size:0.78rem; opacity:0.8;">Geselecteerde code</div>
+      <div style="font-size:1.2rem; font-weight:800;" id="currentCodeLabel"></div>
+    </div>
+
+    <div id="codeCards"></div>
+
+    <div class="field" style="margin-top:16px;">
+      <label class="field-label">Notities opschaling</label>
+      <textarea class="field-textarea" id="opschalingNotes" rows="2" placeholder="Bijzonderheden..."></textarea>
+    </div>
+  </div>
+
+  <!-- GRIP -->
+  <div class="tab-section" id="tab-grip">
+    <div id="gripCards"></div>
+  </div>
+
+  <!-- CRISISTEAMS -->
+  <div class="tab-section" id="tab-teams">
+    <div class="section-hdr section-hdr-dark">CoPI &mdash; Commando Plaats Incident <small style="font-weight:400; font-size:0.8rem;">(op locatie)</small></div>
+    <div class="ref-card">
+      <ul>
+        <li>Leider CoPI</li>
+        <li>Officier van Dienst brandweer</li>
+        <li><strong>Officier van Dienst geneeskundig (OvD-G)</strong></li>
+        <li>Officier van Dienst politie</li>
+        <li>Voorlichtingsfunctionaris CoPI</li>
+        <li>Informatiemanager CoPI</li>
+      </ul>
+    </div>
+
+    <div class="section-hdr section-hdr-dark">ROT &mdash; Regionaal Operationeel Team <small style="font-weight:400; font-size:0.8rem;">(op afstand)</small></div>
+    <div class="ref-card">
+      <ul>
+        <li>Operationeel Leider (OL) &mdash; verantwoordelijk GRIP 2</li>
+        <li>Alg. Commandant bevolkingszorg</li>
+        <li>Alg. Commandant brandweerzorg</li>
+        <li><strong>Alg. Commandant geneeskundige zorg (ACGZ)</strong></li>
+        <li>Alg. Commandant politiezorg</li>
+        <li>Voorlichtingsfunctionaris ROT</li>
+        <li>Informatiemanager ROT</li>
+      </ul>
+    </div>
+
+    <div class="section-hdr section-hdr-dark">GBT &mdash; Gemeentelijk Beleidsteam <small style="font-weight:400; font-size:0.8rem;">(GRIP 3)</small></div>
+    <div class="ref-card">
+      <ul>
+        <li>Burgemeester &mdash; bestuurlijk verantwoordelijk</li>
+        <li>(Hoofd)officier van justitie</li>
+        <li>Lid GBT bevolkingszorg</li>
+        <li>Lid GBT brandweer</li>
+        <li>Lid GBT geneeskundig</li>
+        <li>Lid GBT politie</li>
+        <li>Communicatieadviseur GBT</li>
+      </ul>
+    </div>
+
+    <div class="section-hdr section-hdr-dark">RBT &mdash; Regionaal Beleidsteam <small style="font-weight:400; font-size:0.8rem;">(GRIP 4)</small></div>
+    <div class="ref-card">
+      <ul>
+        <li>Voorzitter veiligheidsregio &mdash; bestuurlijk verantwoordelijk</li>
+        <li>Burgemeester(s) betrokken gemeenten</li>
+        <li>Hoofdofficier van justitie</li>
+        <li>Lid RBT bevolkingszorg / brandweer / geneeskundig / politie</li>
+        <li>Communicatieadviseur RBT</li>
+      </ul>
+    </div>
+
+    <div class="section-hdr">Opkomsttijden (norm Besluit Veiligheidsregio&rsquo;s)</div>
+    <table class="data-table">
+      <thead><tr><th>Team</th><th>Opkomsttijd</th></tr></thead>
+      <tbody>
+        <tr><td>CoPI</td><td>&le; 30 min na alarmering</td></tr>
+        <tr><td>ROT</td><td>&le; 45 min na alarmering</td></tr>
+        <tr><td>GBT / RBT</td><td>&le; 60 min na alarmering</td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-hdr">Alarmering Geneeskundige Keten</div>
+    <div class="ref-card">
+      <h3>MKA</h3>
+      <ul>
+        <li>Coördineert ambulance-inzet</li>
+        <li>Alarmeert OvD-G bij Code 10+</li>
+        <li>Alarmeert MMT bij indicatie</li>
+      </ul>
+    </div>
+    <div class="ref-card">
+      <h3>OvD-G</h3>
+      <ul>
+        <li>Aanwezig bij Code 10+</li>
+        <li>Leidt geneeskundige inzet ter plaatse</li>
+        <li>Verantwoordelijk voor CSCATTT</li>
+        <li>Neemt deel aan CoPI (GRIP 1+)</li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+
+<script src="js/app.js"></script>
+<script>
+  checkAuth();
+  let incident = getIncident();
+  if (!incident) { incident = startNewIncident(); }
+
+  function showTab(id) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    const tabs = ['codes','grip','teams'];
+    document.querySelectorAll('.tab-btn')[tabs.indexOf(id)].classList.add('active');
+  }
+
+  function buildCodeCards() {
+    const container = document.getElementById('codeCards');
+    Object.entries(CODE_INFO).forEach(([code, info]) => {
+      const div = document.createElement('div');
+      div.className = 'code-card' + (incident.opschaling.code === code ? ' selected' : '');
+      div.id = 'card-' + code;
+      div.innerHTML =
+        '<span class="code-badge">CODE ' + code + '</span>' +
+        '<h3>' + info.label + '</h3>' +
+        '<p><strong>Inzet:</strong> ' + info.inzet + '</p>' +
+        '<p style="margin-top:6px;"><strong>Acties:</strong> ' + info.acties.join(' &mdash; ') + '</p>' +
+        '<p style="margin-top:6px;"><strong>GRIP:</strong> ' + info.grip + '</p>';
+      div.onclick = () => selectCode(code);
+      container.appendChild(div);
+    });
+  }
+
+  function buildGripCards() {
+    const container = document.getElementById('gripCards');
+    container.innerHTML = '';
+    Object.entries(GRIP_INFO).forEach(([level, info]) => {
+      const div = document.createElement('div');
+      div.className = 'code-card' + (incident.opschaling.grip === level ? ' selected' : '');
+      div.id = 'grip-' + level;
+      div.innerHTML =
+        '<h3><span class="grip-badge">' + info.label + '</span></h3>' +
+        '<p style="margin-top:8px;">' + info.desc + '</p>';
+      div.onclick = () => selectGrip(level);
+      container.appendChild(div);
+    });
+  }
+
+  function selectCode(code) {
+    const prev = incident.opschaling.code;
+    incident.opschaling.code = code;
+    saveIncident(incident);
+    if (prev !== code) {
+      addLog('Opschaling: Code ' + code + ' afgekondigd', 'system');
+    }
+    // Update UI
+    document.querySelectorAll('.code-card[id^="card-"]').forEach(c => c.classList.remove('selected'));
+    document.getElementById('card-' + code).classList.add('selected');
+    document.getElementById('currentCode').classList.remove('hidden');
+    document.getElementById('currentCodeLabel').textContent = CODE_INFO[code].label;
+  }
+
+  function selectGrip(level) {
+    const prev = incident.opschaling.grip;
+    incident.opschaling.grip = level;
+    saveIncident(incident);
+    if (prev !== level) {
+      addLog('GRIP-niveau: ' + GRIP_INFO[level].label + ' vastgesteld', 'system');
+    }
+    document.querySelectorAll('.code-card[id^="grip-"]').forEach(c => c.classList.remove('selected'));
+    document.getElementById('grip-' + level).classList.add('selected');
+  }
+
+  // Notes auto-save
+  document.getElementById('opschalingNotes').addEventListener('input', function() {
+    incident.opschaling.notes = this.value;
+    saveIncident(incident);
+  });
+
+  // Init
+  if (incident.opschaling.code) {
+    document.getElementById('currentCode').classList.remove('hidden');
+    document.getElementById('currentCodeLabel').textContent = CODE_INFO[incident.opschaling.code]?.label || 'Code ' + incident.opschaling.code;
+  }
+  document.getElementById('opschalingNotes').value = incident.opschaling.notes || '';
+
+  buildCodeCards();
+  buildGripCards();
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

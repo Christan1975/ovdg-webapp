@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G — Logboek</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <button class="header-back" onclick="history.back()">&#8592;</button>
+  <div class="header-title">Logboek
+    <span class="header-sub">Chronologisch overzicht van het incident</span>
+  </div>
+  <button class="header-btn" onclick="openAddLog()">+ Log</button>
+</header>
+
+<main>
+
+  <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+    <button class="btn btn-sm" id="filterAll"    onclick="setFilter('all')"    style="background:var(--header);color:white;">Alles</button>
+    <button class="btn btn-sm" id="filterUser"   onclick="setFilter('user')"   style="background:rgba(0,0,0,0.15);">Handmatig</button>
+    <button class="btn btn-sm" id="filterSystem" onclick="setFilter('system')" style="background:rgba(0,0,0,0.15);">Systeem</button>
+  </div>
+
+  <div id="logLijst">
+    <p style="color:rgba(0,0,0,0.5); font-style:italic; font-size:0.85rem;">Geen logberichten gevonden.</p>
+  </div>
+
+  <div style="height:24px;"></div>
+</main>
+
+<!-- Log toevoegen modal -->
+<div class="modal-overlay hidden" id="addLogModal">
+  <div class="modal" style="text-align:left;">
+    <h2>Log toevoegen</h2>
+    <p>Voeg een handmatige logboekinvoer toe.</p>
+    <div class="login-field">
+      <label style="font-weight:700; font-size:0.82rem; color:var(--header); display:block; margin-bottom:5px;">Bericht</label>
+      <textarea id="logTekst" rows="3" style="width:100%; padding:10px; border-radius:8px; border:1.5px solid rgba(0,0,0,0.2); font-size:0.95rem; font-family:inherit; resize:vertical;" placeholder="Beschrijf de actie of gebeurtenis..."></textarea>
+    </div>
+    <button class="btn btn-green btn-full" onclick="saveLog()">Toevoegen</button>
+    <button class="btn btn-gray btn-full mb-0" onclick="closeAddLog()">Annuleren</button>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  checkAuth();
+  let incident = getIncident();
+  if (!incident) { incident = startNewIncident(); }
+
+  let currentFilter = 'all';
+
+  function setFilter(f) {
+    currentFilter = f;
+    ['all','user','system'].forEach(id => {
+      const btn = document.getElementById('filter' + id.charAt(0).toUpperCase() + id.slice(1));
+      btn.style.background = (id === f) ? 'var(--header)' : 'rgba(0,0,0,0.15)';
+      btn.style.color       = (id === f) ? 'white' : 'var(--black)';
+    });
+    renderLog();
+  }
+
+  function renderLog() {
+    incident = getIncident();
+    const container = document.getElementById('logLijst');
+    const entries = (incident && incident.logboek) ? [...incident.logboek].reverse() : [];
+    const filtered = currentFilter === 'all' ? entries : entries.filter(e => e.type === currentFilter);
+
+    if (!filtered.length) {
+      container.innerHTML = '<p style="color:rgba(0,0,0,0.5); font-style:italic; font-size:0.85rem;">Geen logberichten gevonden.</p>';
+      return;
+    }
+
+    container.innerHTML = '';
+    const div = document.createElement('div');
+    div.className = 'log-list';
+    filtered.forEach(e => {
+      const row = document.createElement('div');
+      row.className = 'log-entry';
+      row.innerHTML = '<span class="log-time">' + (e.tijd || '') + '</span>'
+        + '<span class="' + (e.type === 'system' ? 'log-system' : '') + '">' + escHtml(e.tekst) + '</span>';
+      div.appendChild(row);
+    });
+    container.appendChild(div);
+  }
+
+  function escHtml(s) {
+    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function openAddLog() {
+    document.getElementById('logTekst').value = '';
+    document.getElementById('addLogModal').classList.remove('hidden');
+    document.getElementById('logTekst').focus();
+  }
+
+  function closeAddLog() {
+    document.getElementById('addLogModal').classList.add('hidden');
+  }
+
+  function saveLog() {
+    const tekst = document.getElementById('logTekst').value.trim();
+    if (!tekst) return;
+    addLog(tekst, 'user');
+    incident = getIncident();
+    closeAddLog();
+    renderLog();
+  }
+
+  document.getElementById('logTekst').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.ctrlKey) saveLog();
+  });
+
+  renderLog();
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>

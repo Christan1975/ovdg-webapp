@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1b3d20">
+  <title>OvD-G — IGS</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <button class="header-back" onclick="history.back()">&#8592;</button>
+  <div class="header-title">IGS
+    <span class="header-sub">Incidenten Gevaarlijke Stoffen &mdash; LPO bijlage 5.3</span>
+  </div>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('actie')">Acties</button>
+  <button class="tab-btn" onclick="showTab('ref')">Referentie</button>
+</div>
+
+<main>
+
+  <!-- ACTIES -->
+  <div class="tab-section active" id="tab-actie">
+
+    <div class="section-hdr">Stofidentificatie</div>
+    <div class="field">
+      <label class="field-label">Stofnaam</label>
+      <input class="field-input" id="stofnaam" type="text" placeholder="Naam van de stof / product">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label class="field-label">GEVI-nummer</label>
+        <input class="field-input" id="geviNr" type="text" placeholder="bijv. 266">
+      </div>
+      <div class="field">
+        <label class="field-label">UN-nummer</label>
+        <input class="field-input" id="unNr" type="text" placeholder="bijv. 1017">
+      </div>
+    </div>
+
+    <div class="section-hdr">Ontsmetting</div>
+    <label class="check-item">
+      <input type="checkbox" id="ontsmettingVereist">
+      <span>Ontsmetting slachtoffers vereist</span>
+    </label>
+    <div class="field">
+      <label class="field-label">Locatie ontsmettingsstraat</label>
+      <input class="field-input" id="ontsmettingLocatie" type="text" placeholder="Locatie / opbouw">
+    </div>
+    <label class="check-item">
+      <input type="checkbox" id="ontsmettingOperationeel">
+      <span>Ontsmettingsstraat operationeel</span>
+    </label>
+
+    <div class="section-hdr">Medische aspecten</div>
+    <div class="field">
+      <label class="field-label">Antidotum / behandelprotocol</label>
+      <input class="field-input" id="antidotum" type="text" placeholder="Naam antidotum of behandelprotocol">
+    </div>
+    <div class="field">
+      <label class="field-label">CBRN-ziekenhuis</label>
+      <input class="field-input" id="cbrnZiekenhuis" type="text" placeholder="Naam ziekenhuis met CBRN-capaciteit">
+    </div>
+    <div class="field">
+      <label class="field-label">Medische notities</label>
+      <textarea class="field-textarea" id="medischeNotities" rows="2" placeholder="Symptomen, bijzonderheden behandeling"></textarea>
+    </div>
+
+    <div class="section-hdr">Alarmering</div>
+    <label class="check-item">
+      <input type="checkbox" id="mmtGealarmeerd">
+      <span>MMT gealarmeerd</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" id="brandweerCbrn">
+      <span>Brandweer CBRN-team gealarmeerd</span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" id="mkaGeinfo">
+      <span>MKA ge&iuml;nformeerd</span>
+    </label>
+    <div class="field">
+      <label class="field-label">Alarmering notities</label>
+      <textarea class="field-textarea" id="alarmeringNotities" rows="2" placeholder="Tijdstippen, namen, bijzonderheden"></textarea>
+    </div>
+
+    <div class="section-hdr section-hdr-blue">DCMR / LIOGS &mdash; Chemisch advies</div>
+    <div class="ref-card" style="background:rgba(26,58,153,0.12);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-weight:700; font-size:0.88rem;">DCMR Chemisch advies</span>
+        <a href="tel:0102468642" class="btn btn-yellow btn-sm" onclick="logCall('DCMR Chemisch advies','010-246 86 42')">010-246 86 42</a>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-weight:700; font-size:0.88rem;">Nood Communicatie Voorziening</span>
+        <a href="tel:18160" class="btn btn-yellow btn-sm" onclick="logCall('LIOGS NCV','18160')">18160</a>
+      </div>
+      <p style="font-size:0.78rem; color:rgba(0,0,255,0.7); margin-top:6px;">
+        <strong>LIOGS.NL</strong> &mdash; Landelijk Informatieknooppunt Ongevallen Gevaarlijke Stoffen<br>
+        Telefonisch advies &middot; OGS- en CBRNe-incidenten &middot; Stofidentificatie &amp; scenario-inschatting &middot; Opruimadviezen
+      </p>
+    </div>
+
+  </div>
+
+  <!-- REFERENTIE -->
+  <div class="tab-section" id="tab-ref">
+
+    <div class="section-hdr section-hdr-danger">Aandachtspunten &mdash; Algemeen</div>
+    <div class="ref-card">
+      <ul>
+        <li>Betreed besloten ruimten met onafhankelijke ademsbescherming</li>
+        <li>Gebruik beschikbare (persoonlijke) beschermingsmiddelen</li>
+        <li>Vermijd contact met chemicali&euml;n zoveel mogelijk</li>
+        <li>Ga na of een reddingspoging verantwoord is &mdash; overleg met deskundigen</li>
+        <li>Let op besmetting door omgeving en slachtoffer via de lucht of via contact (kleding, voertuig)</li>
+        <li>Voorkom secundaire besmetting van personen, voertuigen en behandelruimten; redden gaat voor</li>
+      </ul>
+    </div>
+
+    <div class="section-hdr section-hdr-danger">Eigen en omstanders veiligheid</div>
+    <div class="ref-card">
+      <ul>
+        <li>Let op gevaar: brand, instorting, verkeer, elektriciteit, gevaarlijke stoffen</li>
+        <li>Wat is er gebeurd: eigen inschatting + navraag omstanders</li>
+        <li>Welke risico&rsquo;s loop ik: afstemmen beschermingsmiddelen op gevaar</li>
+        <li>Chemische stof onbekend: ga uit van ernstige vergiftiging</li>
+        <li>Alarmeer hulpverleners, informeer omstanders over genomen acties</li>
+        <li>Onttrek haaks op windrichting naar een verzamelplaats</li>
+        <li>Beperk personen tot minimum, baken gevaarlijk gebied af</li>
+        <li>Ga NIET weg voordat een specialist ter plaatse is</li>
+      </ul>
+    </div>
+
+    <div class="section-hdr">Ontsmetten slachtoffer</div>
+    <div class="ref-card">
+      <ul>
+        <li>Verplaats slachtoffer zo snel mogelijk naar veilig gebied</li>
+        <li>Verwijder / knip kleding en sieraden &mdash; via de schone binnenzijde</li>
+        <li>Veeg zichtbare chemicali&euml;n weg, voorkom besmetting wonden</li>
+        <li>Ontsmet eerst ogen en wonden, daarna onbeschadigde huid</li>
+        <li>Ontsmet met veel water (minimaal 10 min) &mdash; lauw douche</li>
+        <li>Zorg voor een beschutte wasplaats en zachte borstel/spons</li>
+        <li>Beschutte wasplaats + kleding/deken (voorkom onderkoeling)</li>
+        <li>Houd slachtoffer in de gaten &mdash; overdracht naar deco-unit/ambu</li>
+        <li>Houd besmette kleding en materiaal apart</li>
+      </ul>
+    </div>
+
+    <div class="section-hdr">Filterbuskleurcodes (PBM)</div>
+    <div style="background:rgba(255,100,0,0.15); border-radius:6px; padding:8px 12px; margin-bottom:10px; font-size:0.8rem; font-weight:700; color:#cc3300;">
+      LET OP! Niet gebruiken in besloten ruimten zonder onafhankelijke ademlucht!
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Letter</th><th>Kleur</th><th>Te gebruiken bij</th></tr></thead>
+      <tbody>
+        <tr><td>A</td>  <td>Bruin</td>       <td>Organische gassen en oplosmiddelen</td></tr>
+        <tr><td>AX</td> <td>Bruin/blauw</td> <td>Dampen laagkokende verbindingen (&lt;65&deg;C)</td></tr>
+        <tr><td>B</td>  <td>Grijs</td>       <td>Anorganische gassen en halogenen</td></tr>
+        <tr><td>CO</td> <td>Zwart</td>       <td>Koolmonoxide</td></tr>
+        <tr><td>E</td>  <td>Geel</td>        <td>Anorganische dampen + zure gassen (SO&sub2;, HCl)</td></tr>
+        <tr><td>K</td>  <td>Groen</td>       <td>Ammoniak</td></tr>
+        <tr><td>HG</td> <td>Rood</td>        <td>Kwikdampen</td></tr>
+        <tr><td>NO</td> <td>Blauw</td>       <td>Nitreuze gassen / stikstofverbindingen</td></tr>
+        <tr><td>P1/2/3</td><td>Wit</td>      <td>Stoffilter &mdash; P3 is de fijnste klasse</td></tr>
+      </tbody>
+    </table>
+
+    <div class="section-hdr">Gevaarsetiketten &mdash; Klasseoverzicht</div>
+    <table class="data-table">
+      <thead><tr><th>Klasse</th><th>Omschrijving</th></tr></thead>
+      <tbody>
+        <tr><td>1</td>    <td>Explosieve stoffen (1.1&ndash;1.5) &mdash; vatbaar voor explosie</td></tr>
+        <tr><td>2.1</td>  <td>Brandbaar gas</td></tr>
+        <tr><td>2.2</td>  <td>Niet brandbaar, niet giftig gas</td></tr>
+        <tr><td>2.3</td>  <td>Giftig gas</td></tr>
+        <tr><td>3</td>    <td>Brandgevaarlijke vloeistoffen &mdash; denk aan BLEVE</td></tr>
+        <tr><td>4.1</td>  <td>Brandgevaarlijke vaste stoffen / zelf-onbrandbaar</td></tr>
+        <tr><td>4.2</td>  <td>Vaste stof, gevaar voor vorming brandbare gassen bij contact water</td></tr>
+        <tr><td>4.3</td>  <td>Stoffen die brandbare gassen ontwikkelen bij contact met water</td></tr>
+        <tr><td>5.1</td>  <td>Oxiderende stof &mdash; bevordert brand</td></tr>
+        <tr><td>5.2</td>  <td>Organische peroxide</td></tr>
+        <tr><td>6.1</td>  <td>Giftige stof &mdash; vermijd alle contact, draag beschermende kleding</td></tr>
+        <tr><td>6.2</td>  <td>Infectieu&euml;ze stof</td></tr>
+        <tr><td>7</td>    <td>Radioactieve stof &mdash; houd afstand, gebruik dosistepometer</td></tr>
+        <tr><td>8</td>    <td>Bijtende stof &mdash; vermijd contact</td></tr>
+        <tr><td>9</td>    <td>Diverse gevaarlijke stoffen &mdash; roep deskundigen, onderzoek ladingpapieren</td></tr>
+      </tbody>
+    </table>
+
+    <div style="height:24px;"></div>
+  </div>
+
+</main>
+
+<script src="js/app.js"></script>
+<script>
+  checkAuth();
+  let incident = getIncident();
+  if (!incident) { incident = startNewIncident(); }
+
+  function showTab(id) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    document.querySelectorAll('.tab-btn')[id === 'actie' ? 0 : 1].classList.add('active');
+  }
+
+  function logCall(naam, nummer) {
+    addLog('Gebeld: ' + naam + ' (' + nummer + ')', 'user');
+  }
+
+  function init() {
+    const g = incident.igs;
+    const fields = ['stofnaam','geviNr','unNr','ontsmettingLocatie','antidotum','cbrnZiekenhuis','medischeNotities','alarmeringNotities'];
+    fields.forEach(f => {
+      const el = document.getElementById(f);
+      if (el) { el.value = g[f] || ''; el.addEventListener('input', saveForm); }
+    });
+    const checks = ['ontsmettingVereist','ontsmettingOperationeel','mmtGealarmeerd','brandweerCbrn','mkaGeinfo'];
+    checks.forEach(f => {
+      const el = document.getElementById(f);
+      if (el) {
+        el.checked = !!g[f];
+        el.addEventListener('change', () => {
+          const prev = g[f];
+          g[f] = el.checked;
+          saveIncident(incident);
+          if (!prev && el.checked) {
+            const labels = {
+              ontsmettingVereist: 'Ontsmetting vereist',
+              ontsmettingOperationeel: 'Ontsmettingsstraat operationeel',
+              mmtGealarmeerd: 'MMT gealarmeerd',
+              brandweerCbrn: 'Brandweer CBRN-team gealarmeerd',
+              mkaGeinfo: 'MKA ge\u00efnformeerd (IGS)'
+            };
+            addLog(labels[f] || f, 'system');
+          }
+        });
+      }
+    });
+  }
+
+  function saveForm() {
+    const g = incident.igs;
+    ['stofnaam','geviNr','unNr','ontsmettingLocatie','antidotum','cbrnZiekenhuis','medischeNotities','alarmeringNotities'].forEach(f => {
+      const el = document.getElementById(f);
+      if (el) g[f] = el.value;
+    });
+    saveIncident(incident);
+  }
+
+  init();
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
